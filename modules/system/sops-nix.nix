@@ -20,7 +20,8 @@
 
     secrets = {
       "nix-access-token" = {
-        mode = "0400";
+        group = "wheel";
+        mode = "0440";
       };
       "vps-password" = {
         mode = "0400";

@@ -38,9 +38,7 @@ fi
 
 echo "Generating public key... you may be prompted for your SSH private key passphrase."
 echo
-PUB_KEY=$(ssh-keygen -y -f "$TMP_KEY")
-
-if [ $? -eq 0 ] && [ -n "$PUB_KEY" ]; then
+if PUB_KEY=$(ssh-keygen -y -f "$TMP_KEY") && [ -n "$PUB_KEY" ]; then
 	echo "Public key:"
 	echo "$PUB_KEY"
 	echo

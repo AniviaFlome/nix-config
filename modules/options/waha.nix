@@ -254,107 +254,142 @@ in
     };
   };
 
-  config = lib.mkIf cfg.enable {
-    systemd.tmpfiles.rules = [
-      "d ${cfg.dataDir} 0755 root root -"
-      "d ${cfg.dataDir}/sessions 0755 root root -"
-      "d ${cfg.dataDir}/media 0755 root root -"
-    ];
-
-    virtualisation.oci-containers.containers.waha = {
-      inherit (cfg) image;
-      ports = [ "127.0.0.1:${toString cfg.port}:3000/tcp" ];
-      volumes = [
-        "${cfg.dataDir}/sessions:/app/.sessions"
-        "${cfg.dataDir}/media:/app/.media"
+  config =
+    let
+      secretFileMappings =
+        lib.optional (cfg.apiKeyFile != null) {
+          env = "WAHA_API_KEY";
+          file = cfg.apiKeyFile;
+        }
+        ++ lib.optional (cfg.dashboardPasswordFile != null) {
+          env = "WAHA_DASHBOARD_PASSWORD";
+          file = cfg.dashboardPasswordFile;
+        }
+        ++ lib.optional (cfg.swaggerPasswordFile != null) {
+          env = "WHATSAPP_SWAGGER_PASSWORD";
+          file = cfg.swaggerPasswordFile;
+        }
+        ++ lib.optional (cfg.mediaStorage == "S3" && cfg.s3.accessKeyIdFile != null) {
+          env = "WAHA_S3_ACCESS_KEY_ID";
+          file = cfg.s3.accessKeyIdFile;
+        }
+        ++ lib.optional (cfg.mediaStorage == "S3" && cfg.s3.secretAccessKeyFile != null) {
+          env = "WAHA_S3_SECRET_ACCESS_KEY";
+          file = cfg.s3.secretAccessKeyFile;
+        };
+      hasSecretFiles = secretFileMappings != [ ];
+      runtimeEnvFile = "/run/waha/secrets.env";
+    in
+    lib.mkIf cfg.enable {
+      systemd.tmpfiles.rules = [
+        "d ${cfg.dataDir} 0700 root root -"
+        "d ${cfg.dataDir}/sessions 0700 root root -"
+        "d ${cfg.dataDir}/media 0750 root root -"
       ];
-      environment = {
-        WHATSAPP_DEFAULT_ENGINE = cfg.engine;
-        WAHA_NAMESPACE = cfg.namespace;
-        WAHA_DASHBOARD_ENABLED = "True";
-        WAHA_DASHBOARD_USERNAME = cfg.dashboardUsername;
-        WHATSAPP_SWAGGER_ENABLED = if cfg.swaggerEnabled then "True" else "False";
-        WAHA_LOG_LEVEL = cfg.logLevel;
-        WAHA_LOG_FORMAT = cfg.logFormat;
-        WAHA_PRINT_QR = if cfg.printQr then "True" else "False";
-        WAHA_MEDIA_STORAGE = cfg.mediaStorage;
-        WHATSAPP_FILES_LIFETIME = "0";
-        WHATSAPP_FILES_FOLDER = "/app/.media";
-        WAHA_ZIPPER = "ZIPUNZIP";
-        WAHA_RESTART_ALL_SESSIONS = if cfg.restartAllSessions then "True" else "False";
-      }
-      // lib.optionalAttrs (cfg.apiKey != null) { WAHA_API_KEY = cfg.apiKey; }
-      // lib.optionalAttrs (cfg.dashboardPassword != null) {
-        WAHA_DASHBOARD_PASSWORD = cfg.dashboardPassword;
-      }
-      // lib.optionalAttrs (cfg.swaggerPassword != null) {
-        WHATSAPP_SWAGGER_PASSWORD = cfg.swaggerPassword;
-      }
-      // lib.optionalAttrs (cfg.swaggerUsername != "admin") {
-        WHATSAPP_SWAGGER_USERNAME = cfg.swaggerUsername;
-      }
-      // lib.optionalAttrs (cfg.baseUrl != null) { WAHA_BASE_URL = cfg.baseUrl; }
-      // lib.optionalAttrs (cfg.startSessions != [ ]) {
-        WHATSAPP_START_SESSION = lib.concatStringsSep "," cfg.startSessions;
-      }
-      // lib.optionalAttrs (cfg.sessionStorage == "POSTGRESQL" && cfg.sessionPostgresqlUrl != null) {
-        WHATSAPP_SESSIONS_POSTGRESQL_URL = cfg.sessionPostgresqlUrl;
-      }
-      // lib.optionalAttrs (cfg.sessionStorage == "MONGODB" && cfg.sessionMongoUrl != null) {
-        WHATSAPP_SESSIONS_MONGO_URL = cfg.sessionMongoUrl;
-      }
-      // lib.optionalAttrs (cfg.mediaStorage == "S3") {
-        WAHA_MEDIA_STORAGE = "S3";
-        WAHA_S3_REGION = cfg.s3.region;
-        WAHA_S3_BUCKET = cfg.s3.bucket;
-      }
-      // lib.optionalAttrs (cfg.mediaStorage == "S3" && cfg.s3.accessKeyId != null) {
-        WAHA_S3_ACCESS_KEY_ID = cfg.s3.accessKeyId;
-      }
-      // lib.optionalAttrs (cfg.mediaStorage == "S3" && cfg.s3.secretAccessKey != null) {
-        WAHA_S3_SECRET_ACCESS_KEY = cfg.s3.secretAccessKey;
-      }
-      // lib.optionalAttrs (cfg.mediaStorage == "S3" && cfg.s3.endpoint != null) {
-        WAHA_S3_ENDPOINT = cfg.s3.endpoint;
-      }
-      // lib.optionalAttrs (cfg.mediaStorage == "S3" && cfg.s3.forcePathStyle != null) {
-        WAHA_S3_FORCE_PATH_STYLE = cfg.s3.forcePathStyle;
-      }
-      // lib.optionalAttrs (cfg.mediaStorage == "S3" && cfg.s3.proxyFiles != null) {
-        WAHA_S3_PROXY_FILES = cfg.s3.proxyFiles;
-      }
-      // lib.optionalAttrs (cfg.webhookUrl != null) {
-        WHATSAPP_HOOK_URL = cfg.webhookUrl;
-      }
-      // lib.optionalAttrs (cfg.webhookEvents != null) {
-        WHATSAPP_HOOK_EVENTS = cfg.webhookEvents;
-      }
-      // lib.optionalAttrs (cfg.proxyServer != null) {
-        WHATSAPP_PROXY_SERVER = cfg.proxyServer;
-      }
-      // cfg.extraEnvironment;
 
-      environmentFiles =
-        lib.optional (cfg.apiKeyFile != null) cfg.apiKeyFile
-        ++ lib.optional (cfg.dashboardPasswordFile != null) cfg.dashboardPasswordFile
-        ++ lib.optional (cfg.swaggerPasswordFile != null) cfg.swaggerPasswordFile
-        ++ lib.optional (cfg.mediaStorage == "S3" && cfg.s3.accessKeyIdFile != null) cfg.s3.accessKeyIdFile
-        ++ lib.optional (
-          cfg.mediaStorage == "S3" && cfg.s3.secretAccessKeyFile != null
-        ) cfg.s3.secretAccessKeyFile;
-
-      log-driver = "json-file";
-      log-opts = {
-        max-size = "100m";
-        max-file = "10";
+      systemd.services."${config.virtualisation.oci-containers.backend}-waha" = lib.mkIf hasSecretFiles {
+        preStart = ''
+          install -d -m 0700 /run/waha
+          umask 077
+          : > ${runtimeEnvFile}
+          ${lib.concatMapStringsSep "\n" (m: ''
+            printf '%s=%s\n' ${lib.escapeShellArg m.env} "$(tr -d '\r\n' < ${lib.escapeShellArg (toString m.file)})" >> ${runtimeEnvFile}
+          '') secretFileMappings}
+        '';
       };
 
-      extraOptions = [
-        "--dns=1.1.1.1"
-        "--dns=8.8.8.8"
-      ];
-    };
+      virtualisation.oci-containers.containers.waha = {
+        inherit (cfg) image;
+        ports = [ "${if cfg.openFirewall then "0.0.0.0" else "127.0.0.1"}:${toString cfg.port}:3000/tcp" ];
+        volumes = [
+          "${cfg.dataDir}/sessions:/app/.sessions"
+          "${cfg.dataDir}/media:/app/.media"
+        ];
+        environment = {
+          WHATSAPP_DEFAULT_ENGINE = cfg.engine;
+          WAHA_NAMESPACE = cfg.namespace;
+          WAHA_DASHBOARD_ENABLED = "True";
+          WAHA_DASHBOARD_USERNAME = cfg.dashboardUsername;
+          WHATSAPP_SWAGGER_ENABLED = if cfg.swaggerEnabled then "True" else "False";
+          WAHA_LOG_LEVEL = cfg.logLevel;
+          WAHA_LOG_FORMAT = cfg.logFormat;
+          WAHA_PRINT_QR = if cfg.printQr then "True" else "False";
+          WAHA_MEDIA_STORAGE = cfg.mediaStorage;
+          WHATSAPP_FILES_LIFETIME = "0";
+          WHATSAPP_FILES_FOLDER = "/app/.media";
+          WAHA_ZIPPER = "ZIPUNZIP";
+          WAHA_RESTART_ALL_SESSIONS = if cfg.restartAllSessions then "True" else "False";
+        }
+        // lib.optionalAttrs (cfg.apiKey != null && cfg.apiKeyFile == null) { WAHA_API_KEY = cfg.apiKey; }
+        // lib.optionalAttrs (cfg.dashboardPassword != null && cfg.dashboardPasswordFile == null) {
+          WAHA_DASHBOARD_PASSWORD = cfg.dashboardPassword;
+        }
+        // lib.optionalAttrs (cfg.swaggerPassword != null && cfg.swaggerPasswordFile == null) {
+          WHATSAPP_SWAGGER_PASSWORD = cfg.swaggerPassword;
+        }
+        // lib.optionalAttrs (cfg.swaggerUsername != "admin") {
+          WHATSAPP_SWAGGER_USERNAME = cfg.swaggerUsername;
+        }
+        // lib.optionalAttrs (cfg.baseUrl != null) { WAHA_BASE_URL = cfg.baseUrl; }
+        // lib.optionalAttrs (cfg.startSessions != [ ]) {
+          WHATSAPP_START_SESSION = lib.concatStringsSep "," cfg.startSessions;
+        }
+        // lib.optionalAttrs (cfg.sessionStorage == "POSTGRESQL" && cfg.sessionPostgresqlUrl != null) {
+          WHATSAPP_SESSIONS_POSTGRESQL_URL = cfg.sessionPostgresqlUrl;
+        }
+        // lib.optionalAttrs (cfg.sessionStorage == "MONGODB" && cfg.sessionMongoUrl != null) {
+          WHATSAPP_SESSIONS_MONGO_URL = cfg.sessionMongoUrl;
+        }
+        // lib.optionalAttrs (cfg.mediaStorage == "S3") {
+          WAHA_MEDIA_STORAGE = "S3";
+          WAHA_S3_REGION = cfg.s3.region;
+          WAHA_S3_BUCKET = cfg.s3.bucket;
+        }
+        //
+          lib.optionalAttrs (cfg.mediaStorage == "S3" && cfg.s3.accessKeyId != null && cfg.s3.accessKeyIdFile == null)
+            {
+              WAHA_S3_ACCESS_KEY_ID = cfg.s3.accessKeyId;
+            }
+        //
+          lib.optionalAttrs
+            (cfg.mediaStorage == "S3" && cfg.s3.secretAccessKey != null && cfg.s3.secretAccessKeyFile == null)
+            {
+              WAHA_S3_SECRET_ACCESS_KEY = cfg.s3.secretAccessKey;
+            }
+        // lib.optionalAttrs (cfg.mediaStorage == "S3" && cfg.s3.endpoint != null) {
+          WAHA_S3_ENDPOINT = cfg.s3.endpoint;
+        }
+        // lib.optionalAttrs (cfg.mediaStorage == "S3" && cfg.s3.forcePathStyle != null) {
+          WAHA_S3_FORCE_PATH_STYLE = cfg.s3.forcePathStyle;
+        }
+        // lib.optionalAttrs (cfg.mediaStorage == "S3" && cfg.s3.proxyFiles != null) {
+          WAHA_S3_PROXY_FILES = cfg.s3.proxyFiles;
+        }
+        // lib.optionalAttrs (cfg.webhookUrl != null) {
+          WHATSAPP_HOOK_URL = cfg.webhookUrl;
+        }
+        // lib.optionalAttrs (cfg.webhookEvents != null) {
+          WHATSAPP_HOOK_EVENTS = cfg.webhookEvents;
+        }
+        // lib.optionalAttrs (cfg.proxyServer != null) {
+          WHATSAPP_PROXY_SERVER = cfg.proxyServer;
+        }
+        // cfg.extraEnvironment;
 
-    networking.firewall.allowedTCPPorts = lib.mkIf cfg.openFirewall [ cfg.port ];
-  };
+        environmentFiles = lib.optional hasSecretFiles runtimeEnvFile;
+
+        log-driver = "json-file";
+        log-opts = {
+          max-size = "100m";
+          max-file = "10";
+        };
+
+        extraOptions = [
+          "--dns=1.1.1.1"
+          "--dns=8.8.8.8"
+        ];
+      };
+
+      networking.firewall.allowedTCPPorts = lib.mkIf cfg.openFirewall [ cfg.port ];
+    };
 }

@@ -8,7 +8,9 @@ Run from anywhere:
 """
 
 import base64
+import hashlib
 import io
+import re
 import shutil
 import subprocess
 import sys
@@ -16,6 +18,22 @@ import tempfile
 import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
+
+SAFE_TOKEN_RE = re.compile(r"^[0-9A-Za-z._+~-]+$")
+SAFE_HREF_RE = re.compile(r"^[0-9A-Za-z._/+~-]+$")
+HEX_RE = re.compile(r"^[0-9a-fA-F]+$")
+
+
+def validate_token(value: str | None, field: str) -> str:
+    if not value or not SAFE_TOKEN_RE.fullmatch(value) or ".." in value:
+        raise RuntimeError(f"invalid {field!r} in repo metadata: {value!r}")
+    return value
+
+
+def validate_href(value: str | None) -> str:
+    if not value or not SAFE_HREF_RE.fullmatch(value) or value.startswith("/") or ".." in value.split("/"):
+        raise RuntimeError(f"invalid href in repo metadata: {value!r}")
+    return value
 
 HERE = Path(__file__).resolve().parent
 KMPS = {
@@ -32,7 +50,7 @@ def base(snapshot: str) -> str:
 
 
 def fetch(url: str) -> bytes:
-    with urllib.request.urlopen(url) as r:
+    with urllib.request.urlopen(url, timeout=60) as r:
         return r.read()
 
 
@@ -42,7 +60,10 @@ def sri(kind: str, hexdigest: str) -> str:
 
 def packages(snapshot: str) -> dict[str, list[dict]]:
     repomd = ET.fromstring(fetch(f"{base(snapshot)}/repodata/repomd.xml"))
-    href = repomd.find("r:data[@type='primary']/r:location", NS).get("href")
+    loc = repomd.find("r:data[@type='primary']/r:location", NS)
+    if loc is None:
+        raise RuntimeError("repomd.xml missing primary location element")
+    href = validate_href(loc.get("href"))
     found: dict[str, list[dict]] = {}
     primary = subprocess.run(
         ["zstd", "-dc"], input=fetch(f"{base(snapshot)}/{href}"), stdout=subprocess.PIPE, check=True
@@ -54,12 +75,21 @@ def packages(snapshot: str) -> dict[str, list[dict]]:
         if name in WANTED and el.findtext("c:arch", namespaces=NS) == "x86_64":
             v = el.find("c:version", NS)
             ck = el.find("c:checksum", NS)
+            pkg_loc = el.find("c:location", NS)
+            if v is None or ck is None or pkg_loc is None or not ck.text:
+                raise RuntimeError(f"incomplete package metadata for {name}")
+            ck_type = validate_token(ck.get("type"), "checksum.type")
+            ck_hex = ck.text.strip()
+            if not HEX_RE.fullmatch(ck_hex):
+                raise RuntimeError(f"invalid checksum hex for {name}: {ck_hex!r}")
             found.setdefault(name, []).append(
                 {
-                    "ver": v.get("ver"),
-                    "rel": v.get("rel"),
-                    "href": el.find("c:location", NS).get("href"),
-                    "hash": sri(ck.get("type"), ck.text),
+                    "ver": validate_token(v.get("ver"), "ver"),
+                    "rel": validate_token(v.get("rel"), "rel"),
+                    "href": validate_href(pkg_loc.get("href")),
+                    "hash": sri(ck_type, ck_hex),
+                    "ck_type": ck_type,
+                    "ck_hex": ck_hex.lower(),
                 }
             )
         el.clear()
@@ -92,12 +122,27 @@ def main() -> None:
     config_name = f"kernel-{mod_dir}.config"
     with tempfile.TemporaryDirectory() as tmp:
         rpm = Path(tmp) / "kernel.rpm"
-        rpm.write_bytes(fetch(f"{base(snapshot)}/{kernel['href']}"))
+        rpm_bytes = fetch(f"{base(snapshot)}/{kernel['href']}")
+        actual_hex = hashlib.new(kernel["ck_type"], rpm_bytes).hexdigest().lower()
+        if actual_hex != kernel["ck_hex"]:
+            raise RuntimeError(
+                f"kernel.rpm checksum mismatch: expected {kernel['ck_type']}:{kernel['ck_hex']}, got {actual_hex}"
+            )
+        rpm.write_bytes(rpm_bytes)
+        payload = Path(tmp) / "payload.cpio"
+        with payload.open("wb") as out:
+            subprocess.run(["rpm2cpio", str(rpm)], stdout=out, check=True)
         member = f"./usr/lib/modules/{mod_dir}/config"
-        subprocess.run(f"rpm2cpio {rpm} | cpio -idm --quiet {member}", shell=True, cwd=tmp, check=True)
+        with payload.open("rb") as inp:
+            subprocess.run(["cpio", "-idm", "--quiet", member], stdin=inp, cwd=tmp, check=True)
+        extracted = Path(tmp) / member
+        if not extracted.is_file():
+            raise RuntimeError(f"expected kernel config {member} not found in kernel.rpm")
+        dst = HERE / config_name
+        shutil.copyfile(extracted, dst)
         for old in HERE.glob("kernel-*.config"):
-            old.unlink()
-        shutil.copyfile(Path(tmp) / member, HERE / config_name)
+            if old != dst:
+                old.unlink()
 
     def pkg(p: dict, indent: str) -> str:
         return f'{indent}urls = mirrors "{p["href"]}";\n{indent}hash = "{p["hash"]}";\n'

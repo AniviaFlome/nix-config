@@ -37,7 +37,7 @@ ISOs: `just iso-normal` / `just iso-minimal` (or `build-iso.yml` workflow_dispat
 
 - `tack update` / `just update` — update `.tack/pins.lock.json` from `.tack/pins.toml` (`tack look` to preview updates, `tack undo` to roll back)
 - `nix fmt` — format everything (treefmt: nixfmt, deadnix, statix, shfmt, keep-sorted)
-- `just code` — lint (`statix check; deadnix`; semicolon means deadnix runs even if statix fails — exit code is deadnix's)
+- `just lint` — lint (`statix check && deadnix`)
 
 No pre-commit hooks are configured.
 

@@ -26,10 +26,11 @@ fi
 
 METHOD=$(gum choose "Generate New Key" "Paste Existing Key")
 
+umask 077
 TMP_DIR=$(mktemp -d)
 KEY_FILE="$TMP_DIR/id_ed25519"
 
-trap 'rm -rf "$TMP_DIR"' EXIT
+trap 'rm -rf "$TMP_DIR"' EXIT INT TERM
 
 if [ "$METHOD" = "Generate New Key" ]; then
 	while true; do
@@ -67,13 +68,10 @@ else
 	fi
 fi
 
-JSON_VALUE=$(jq --raw-input --slurp . <"$KEY_FILE")
-
 echo "Storing private key in secrets.yaml..."
-sops --set '["sshPrivKey"] '"$JSON_VALUE" "$SOPS_FILE"
-
-echo "Sorting secrets.yaml..."
-export EDITOR="yq --inplace 'sort_keys(..)'"
+export TARGET_KEY="sshPrivKey"
+export VAL_FILE="$KEY_FILE"
+export EDITOR='yq --inplace "(.[strenv(TARGET_KEY)] = load_str(strenv(VAL_FILE))) | sort_keys(..)"'
 sops edit "$SOPS_FILE"
 
 echo "SSH Key generated and stored successfully."

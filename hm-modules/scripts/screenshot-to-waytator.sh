@@ -85,9 +85,10 @@ if [[ -n $initial_clipboard_mime ]]; then
 	initial_clipboard_fingerprint="$(clipboard_image_fingerprint "$initial_clipboard_mime" || true)"
 fi
 
-tmp_pipe=$(mktemp -u)
+tmp_dir=$(mktemp -d)
+tmp_pipe="$tmp_dir/pipe"
 mkfifo "$tmp_pipe"
-trap 'rm -f "$tmp_pipe"; cleanup' EXIT
+trap 'rm -rf "$tmp_dir"; cleanup' EXIT
 
 niri msg --json event-stream >"$tmp_pipe" &
 STREAM_PID=$!
@@ -101,7 +102,7 @@ clipboard_fingerprint=""
 clipboard_mime_after=""
 
 while ((SECONDS < deadline)); do
-	if ! read -t 1 -u 3 line; then
+	if ! read -r -t 1 -u 3 line; then
 		clipboard_mime_after="$(clipboard_image_mime || true)"
 		if [[ -n $clipboard_mime_after ]]; then
 			clipboard_fingerprint="$(clipboard_image_fingerprint "$clipboard_mime_after" || true)"

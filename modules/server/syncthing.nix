@@ -22,12 +22,12 @@
         "Music" = {
           path = "${config.users.users.${username}.home}/Music";
           devices = [ "Nothing" ];
-          ignore = [ ".thumbnails" ];
+          ignorePatterns = [ ".thumbnails" ];
         };
         "Syncthing" = {
           path = "${config.users.users.${username}.home}/Syncthing";
           devices = [ "Nothing" ];
-          ignore = [ ".thumbnails" ];
+          ignorePatterns = [ ".thumbnails" ];
         };
       };
     };

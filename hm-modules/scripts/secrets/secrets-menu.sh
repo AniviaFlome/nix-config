@@ -12,43 +12,44 @@ press_any_key() {
 
 other_secrets_submenu() {
 	while true; do
-		CHOICE=$(gum choose "List Secrets" "Print Secret" "Set Secret" "Remove Secret" "Copy Secret to Clipboard" "Edit Secrets" "Back")
+		CHOICE=$(gum choose "List Secrets" "Print Secret" "Set Secret" "Remove Secret" "Copy Secret to Clipboard" "Edit Secrets" "Back" || true)
 
 		case "$CHOICE" in
 		"List Secrets")
-			list-secrets
+			list-secrets || true
 			press_any_key
 			;;
 		"Print Secret")
-			SECRETS=$(list-secrets)
-			SECRET=$(echo "$SECRETS" | gum filter --placeholder "Select a secret to print...")
+			SECRETS=$(list-secrets || true)
+			SECRET=$(echo "$SECRETS" | gum filter --placeholder "Select a secret to print..." || true)
 			if [ -n "$SECRET" ]; then
-				print-secret "$SECRET"
+				print-secret "$SECRET" || true
 				press_any_key
 			fi
 			;;
 		"Set Secret")
-			set-secret
+			set-secret || true
 			press_any_key
 			;;
 		"Remove Secret")
-			remove-secret
+			remove-secret || true
 			press_any_key
 			;;
 		"Copy Secret to Clipboard")
-			SECRETS=$(list-secrets)
-			SECRET=$(echo "$SECRETS" | gum filter --placeholder "Select a secret to copy...")
+			SECRETS=$(list-secrets || true)
+			SECRET=$(echo "$SECRETS" | gum filter --placeholder "Select a secret to copy..." || true)
 			if [ -n "$SECRET" ]; then
-				print-secret "$SECRET" | wl-copy
-				echo "Secret '$SECRET' copied to clipboard."
+				if print-secret "$SECRET" | wl-copy; then
+					echo "Secret '$SECRET' copied to clipboard."
+				fi
 				press_any_key
 			fi
 			;;
 		"Edit Secrets")
 			if [ -f "secrets/secrets.yaml" ]; then
-				sops edit secrets/secrets.yaml
+				sops edit secrets/secrets.yaml || true
 			else
-				sops edit secrets.yaml
+				sops edit secrets.yaml || true
 			fi
 			;;
 		"Back" | "")
@@ -60,19 +61,19 @@ other_secrets_submenu() {
 
 ssh_key_submenu() {
 	while true; do
-		CHOICE=$(gum choose "Extract Public Key" "Deploy Key to Remote Server" "Add/Recreate SSH key" "Back")
+		CHOICE=$(gum choose "Extract Public Key" "Deploy Key to Remote Server" "Add/Recreate SSH key" "Back" || true)
 
 		case "$CHOICE" in
 		"Extract Public Key")
-			extract-pub-key
+			extract-pub-key || true
 			press_any_key
 			;;
 		"Deploy Key to Remote Server")
-			deploy-pub-key
+			deploy-pub-key || true
 			press_any_key
 			;;
 		"Add/Recreate SSH key")
-			generate-ssh-key
+			generate-ssh-key || true
 			press_any_key
 			;;
 		"Back" | "")
@@ -84,15 +85,15 @@ ssh_key_submenu() {
 
 system_key_submenu() {
 	while true; do
-		CHOICE=$(gum choose "Ensure System Key Exists (new users start here)" "Create New System Key" "Back")
+		CHOICE=$(gum choose "Ensure System Key Exists (new users start here)" "Create New System Key" "Back" || true)
 
 		case "$CHOICE" in
 		"Ensure System Key Exists (new users start here)")
-			ensure-system-key-exists
+			ensure-system-key-exists || true
 			press_any_key
 			;;
 		"Create New System Key")
-			create-system-key
+			create-system-key || true
 			press_any_key
 			;;
 		"Back" | "")
@@ -104,15 +105,15 @@ system_key_submenu() {
 
 user_passwords_submenu() {
 	while true; do
-		CHOICE=$(gum choose "Set User Password" "Set Root Password" "Back")
+		CHOICE=$(gum choose "Set User Password" "Set Root Password" "Back" || true)
 
 		case "$CHOICE" in
 		"Set User Password")
-			set-hashed-password user
+			set-hashed-password user || true
 			press_any_key
 			;;
 		"Set Root Password")
-			set-hashed-password root
+			set-hashed-password root || true
 			press_any_key
 			;;
 		"Back" | "")
@@ -123,7 +124,7 @@ user_passwords_submenu() {
 }
 
 while true; do
-	CHOICE=$(gum choose "Manage User Passwords" "Manage SSH Key" "Manage System Key (new users start here)" "Manage Other Secrets" "Exit")
+	CHOICE=$(gum choose "Manage User Passwords" "Manage SSH Key" "Manage System Key (new users start here)" "Manage Other Secrets" "Exit" || true)
 
 	case "$CHOICE" in
 	"Manage User Passwords")

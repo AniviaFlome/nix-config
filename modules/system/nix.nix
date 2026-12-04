@@ -27,7 +27,6 @@
         "https://cache.manic.systems"
         "https://cache.nixos-cuda.org"
         "https://cache.lantian.pub/lantian"
-        "https://niri-epireyn.cachix.org"
         "https://nix-community.cachix.org"
         "https://noctalia.cachix.org"
         "https://numtide.cachix.org"

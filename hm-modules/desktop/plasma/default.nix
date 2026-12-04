@@ -121,7 +121,7 @@
     kscreenlocker = {
       autoLock = true;
       lockOnResume = true;
-      timeout = 300;
+      timeout = 5;
       appearance = {
         inherit wallpaper;
       };

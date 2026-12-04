@@ -15,7 +15,13 @@
 
   virtualisation.lxc.enable = true;
 
-  networking.firewall.trustedInterfaces = [ "waydroid0" ];
+  networking.firewall.interfaces.waydroid0 = {
+    allowedUDPPorts = [
+      53
+      67
+    ];
+    allowedTCPPorts = [ 53 ];
+  };
 
   systemd.tmpfiles.rules = [
     "d /var/lib/misc 0755 root root -"

@@ -40,16 +40,16 @@ while true; do
 done
 
 echo "Hashing password..."
-HASH=$(echo "$PASSWORD" | mkpasswd --method=yescrypt --stdin)
-
-JSON_VALUE=$(jq --null-input --arg v "$HASH" '$v')
-EXTRACT_PATH='["'"$SECRET_KEY"'"]'
+umask 077
+TMP_DIR=$(mktemp -d)
+trap 'rm -rf "$TMP_DIR"' EXIT INT TERM
+VAL_FILE="$TMP_DIR/hash"
+printf '%s\n' "$PASSWORD" | mkpasswd --method=yescrypt --stdin | tr -d '\n' >"$VAL_FILE"
 
 echo "Setting $SECRET_KEY..."
-sops --set "$EXTRACT_PATH $JSON_VALUE" "$SOPS_FILE"
-
-echo "Sorting secrets.yaml..."
-export EDITOR="yq --inplace 'sort_keys(..)'"
+export TARGET_KEY="$SECRET_KEY"
+export VAL_FILE
+export EDITOR='yq --inplace "(.[strenv(TARGET_KEY)] = load_str(strenv(VAL_FILE))) | sort_keys(..)"'
 sops edit "$SOPS_FILE"
 
 echo "Password for $TARGET updated."

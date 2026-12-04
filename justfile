@@ -25,14 +25,13 @@ iso-minimal:
 
 [doc('Check for errors in the configuration')]
 lint:
-  nix shell nixpkgs#statix nixpkgs#deadnix -c statix check; deadnix
+  nix shell nixpkgs#statix nixpkgs#deadnix -c sh -c 'statix check && deadnix'
 
 [doc('Update sops-nix keys')]
 rekey:
-  for file in $(ls sops/*.yaml); do \
-    sops updatekeys -y $file; \
+  for file in secrets/*.yaml; do \
+    sops updatekeys -y "$file"; \
   done && \
-    (pre-commit run --all-files || true) && \
     git add -u && (git commit -m "chore: rekey" || true) && git push
 
 [doc('Sync configuration with remote')]

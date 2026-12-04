@@ -73,10 +73,12 @@ test_both() {
 }
 
 test_frequency_sweep() {
-	gum style --foreground "$SUCCESS" --bold "Frequency Sweep (20Hz to 20kHz)..."
-	(timeout "${DURATION}s" speaker-test -t sine -f 20 -F 20000 -c 2 >/dev/null 2>&1) &
-	show_progress "Sweeping frequencies" "$DURATION"
-	wait 2>/dev/null || true
+	gum style --foreground "$SUCCESS" --bold "Stepped Frequency Sweep (60Hz to 8kHz)..."
+	for freq in 60 250 1000 4000 8000; do
+		(timeout "${DURATION}s" speaker-test -X -t sine -f "$freq" -c 2 >/dev/null 2>&1) &
+		show_progress "Playing ${freq}Hz" "$DURATION"
+		wait 2>/dev/null || true
+	done
 }
 
 test_bass() {
@@ -111,7 +113,7 @@ settings_menu() {
 			--header "Adjust test parameters:" \
 			"Duration: ${DURATION}s" \
 			"Frequency: ${FREQUENCY}Hz" \
-			"Back to Main Menu")
+			"Back to Main Menu" || true)
 
 		case $choice in
 		"Duration: ${DURATION}s")
@@ -130,7 +132,7 @@ settings_menu() {
 			if [ "$FREQUENCY" -lt 20 ]; then FREQUENCY=20; fi
 			if [ "$FREQUENCY" -gt 20000 ]; then FREQUENCY=20000; fi
 			;;
-		"Back to Main Menu")
+		"Back to Main Menu" | "")
 			break
 			;;
 		esac
@@ -150,7 +152,7 @@ channel_menu() {
 			"Left Channel" \
 			"Right Channel" \
 			"Both Channels" \
-			"Back")
+			"Back" || true)
 
 		case $choice in
 		"Left Channel") test_left ;;
@@ -179,7 +181,7 @@ frequency_menu() {
 			"Treble (8kHz)" \
 			"Custom Frequency (${FREQUENCY}Hz)" \
 			"Frequency Sweep (20Hz to 20kHz)" \
-			"Back")
+			"Back" || true)
 
 		case $choice in
 		"Bass (60Hz)") test_bass ;;
@@ -187,7 +189,7 @@ frequency_menu() {
 		"Treble (8kHz)") test_treble ;;
 		"Custom Frequency (${FREQUENCY}Hz)")
 			gum style --foreground "$SUCCESS" --bold "Custom Frequency (${FREQUENCY}Hz)..."
-			(timeout "${DURATION}s" speaker-test -t sine -f "$FREQUENCY" -c 2 >/dev/null 2>&1) &
+			(timeout "${DURATION}s" speaker-test -X -t sine -f "$FREQUENCY" -c 2 >/dev/null 2>&1) &
 			show_progress "Playing ${FREQUENCY}Hz" "$DURATION"
 			wait 2>/dev/null || true
 			;;
@@ -217,7 +219,8 @@ quick_test() {
 
 	echo
 	gum style --foreground "$SUCCESS" --bold "Quick test complete!"
-	read -rp "Press Enter to continue..."
+	printf '%s' "Press Enter to continue..."
+	read -r _
 }
 
 # Main menu
@@ -235,7 +238,7 @@ main_menu() {
 			"Channel Tests" \
 			"Frequency Tests" \
 			"Settings" \
-			"Quit")
+			"Quit" || true)
 
 		case $choice in
 		"Quick Test (L/R/Both)") quick_test ;;

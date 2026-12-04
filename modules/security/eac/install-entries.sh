@@ -114,7 +114,19 @@ done
 
 # Firmware boot entry pointing straight at the openSUSE-signed systemd-boot.
 if [ "$touchEfiVars" = 1 ]; then
-	findEntry() { efibootmgr | sed -n "s/^Boot\([0-9A-Fa-f]\{4\}\)\*\? $efiLabel\b.*/\1/p" | head -1; }
+	findEntry() {
+		efibootmgr | awk -v label="$efiLabel" '
+			/^Boot[0-9A-Fa-f]{4}\*? / {
+				id = substr($1, 5, 4)
+				rest = substr($0, index($0, " ") + 1)
+				if (rest == label || index(rest, label "\t") == 1 || index(rest, label " ") == 1) {
+					print id
+					found = 1
+				}
+			}
+			found { exit }
+		'
+	}
 	num=$(findEntry)
 	if [ -z "$num" ]; then
 		src=$(findmnt -no SOURCE --target "$esp")

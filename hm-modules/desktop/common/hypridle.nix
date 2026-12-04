@@ -23,12 +23,12 @@
           on-resume = "brightnessctl -r";
         }
         {
-          timeout = 300; # Seconds
-          on-timeout = "systemctl suspend";
+          timeout = 240; # Seconds
+          on-timeout = "loginctl lock-session";
         }
         {
           timeout = 300; # Seconds
-          on-timeout = "loginctl lock-session";
+          on-timeout = "systemctl suspend";
         }
       ];
     };

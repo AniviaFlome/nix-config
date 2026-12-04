@@ -1,4 +1,5 @@
 {
+  config,
   modulesPath,
   pkgs,
   ...
@@ -22,6 +23,11 @@
 
   services.openssh = {
     enable = true;
+    settings = {
+      PasswordAuthentication = false;
+      KbdInteractiveAuthentication = false;
+      PermitRootLogin = "no";
+    };
   };
 
   environment.systemPackages = with pkgs; [
@@ -36,14 +42,11 @@
         "wheel"
         "docker"
       ];
-      initialPassword = "1234";
+      hashedPasswordFile = config.sops.secrets."vps-password".path;
       openssh.authorizedKeys.keys = [
         "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICXW5gqP/C/NQYWmWLPefoQZkZI59/O1EjptVuzvA7gA aniviaflome@gmail.com"
       ]
       ++ (args.extraPublicKeys or [ ]);
-    };
-    root = {
-      initialPassword = "1234";
     };
   };
 

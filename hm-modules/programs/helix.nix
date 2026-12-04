@@ -27,7 +27,7 @@
       };
       keys.normal = {
         "C-t" =
-          ":pipe bash -c 'nix eval --impure --expr ''builtins.fromJSON (builtins.readFile \"/dev/stdin\")'' | tee >(wl-copy)'";
+          ":pipe bash -c 'nix eval --impure --expr '\\''builtins.fromJSON (builtins.readFile \"/dev/stdin\")'\\'' | tee >(wl-copy)'";
       };
     };
 
