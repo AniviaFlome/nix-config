@@ -70,7 +70,7 @@
             "xdg-run/discord-ipc-0"
             "xdg-data/icons:ro"
             "xdg-data/themes:ro"
-            "$HOME/.local/share/fonts:ro"
+            "xdg-data/fonts:ro"
             "/run/current-system/sw/share/themes:ro"
             "/run/current-system/sw/share/icons:ro"
             "/nix/store:ro"

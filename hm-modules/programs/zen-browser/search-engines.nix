@@ -15,7 +15,7 @@
   "NixOS Wiki Unofficial" = {
     urls = [
       {
-        template = "https://nixos.wiki/index.php?search={searchTerms}&go=Go}";
+        template = "https://nixos.wiki/index.php?search={searchTerms}&go=Go";
       }
     ];
     icon = "${pkgs.nixos-icons}/share/icons/hicolor/scalable/apps/nix-snowflake.svg";

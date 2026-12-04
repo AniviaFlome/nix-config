@@ -25,7 +25,10 @@ fi
 gum confirm "Continue?" || exit 0
 
 echo "Generating new system age key..."
-TMP_KEY=$(mktemp -u)
+umask 077
+TMP_DIR=$(mktemp -d)
+trap 'rm -rf "$TMP_DIR"' EXIT INT TERM
+TMP_KEY="$TMP_DIR/key.txt"
 age-keygen --output "$TMP_KEY"
 
 AGE_PUB_KEY=$(age-keygen -y "$TMP_KEY")
@@ -42,7 +45,6 @@ echo
 
 age --passphrase --armor --output keys.txt.age "$TMP_KEY"
 
-rm "$TMP_KEY"
 echo
 printf "${GREEN}✓ New system key created at keys.txt.age.${NC}\n"
 echo

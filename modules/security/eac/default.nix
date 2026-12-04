@@ -71,6 +71,7 @@ let
         with pkgs;
         [
           coreutils
+          gawk
           gnused
           gnugrep
           util-linux
@@ -90,7 +91,8 @@ let
     name = "eac-reboot";
     runtimeInputs = with pkgs; [
       coreutils
-      gnused
+      findutils
+      gawk
       efibootmgr
       config.systemd.package
     ];
@@ -102,9 +104,20 @@ let
         echo "no EAC boot entry installed" >&2
         exit 1
       }
-      num=$(efibootmgr | sed -n 's/^Boot\([0-9A-Fa-f]\{4\}\)\*\? ${cfg.efiEntry.label}\b.*/\1/p' | head -1)
+      efiLabel=${lib.escapeShellArg cfg.efiEntry.label}
+      num=$(efibootmgr | awk -v label="$efiLabel" '
+        /^Boot[0-9A-Fa-f]{4}\*? / {
+          id = substr($1, 5, 4)
+          rest = substr($0, index($0, " ") + 1)
+          if (rest == label || index(rest, label "\t") == 1 || index(rest, label " ") == 1) {
+            print id
+            found = 1
+          }
+        }
+        found { exit }
+      ')
       [ -n "$num" ] || {
-        echo "no firmware boot entry labelled '${cfg.efiEntry.label}'" >&2
+        printf "no firmware boot entry labelled '%s'\n" "$efiLabel" >&2
         exit 1
       }
       bootctl set-oneshot "$entry"

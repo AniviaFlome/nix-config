@@ -18,4 +18,6 @@ _: {
       theme = "catppuccin-mocha";
     };
   };
+
+  home.file.".pi/agent/themes/catppuccin-mocha.json".source = ./catppuccin-mocha.json;
 }

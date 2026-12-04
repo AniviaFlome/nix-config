@@ -28,6 +28,6 @@ if [ ! -f "$SOPS_FILE" ]; then
 	exit 1
 fi
 
-EXTRACT_PATH='["'"$KEY_NAME"'"]'
+EXTRACT_PATH=$(jq -cn --arg k "$KEY_NAME" '[$k]')
 
 sops --extract "$EXTRACT_PATH" --decrypt "$SOPS_FILE"

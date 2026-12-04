@@ -35,6 +35,7 @@
             rule = "Host(`example.com`)"; # Change to your domain
             service = "glances";
             entryPoints = [ "websecure" ];
+            middlewares = [ "auth" ];
           };
 
           # FreshRSS
@@ -86,11 +87,10 @@
         };
 
         middlewares = {
-          # Basic auth for Traefik dashboard
-          # Generate password with: htpasswd -nb admin password
-          auth.basicAuth.users = [
-            "admin:$apr1$..." # Replace with your hashed password
-          ];
+          # Basic auth for Traefik dashboard and Glances
+          # Provision /run/secrets/traefik-htpasswd via sops-nix (mode 0400, owner traefik)
+          # Generate with: htpasswd -nb admin password
+          auth.basicAuth.usersFile = "/run/secrets/traefik-htpasswd";
         };
       };
     };

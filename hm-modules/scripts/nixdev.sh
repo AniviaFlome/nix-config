@@ -17,11 +17,14 @@ if [ -z "$TEMPLATE" ]; then
 	exit 1
 fi
 
-if ! echo "$TEMPLATES" | grep -qw "$TEMPLATE"; then
+case " $TEMPLATES " in
+*" $TEMPLATE "*) ;;
+*)
 	echo "Unknown template: $TEMPLATE"
 	echo "Available: $TEMPLATES"
 	exit 1
-fi
+	;;
+esac
 
 echo "Initializing $TEMPLATE dev environment..."
 nix flake init -t "github:the-nix-way/dev-templates#$TEMPLATE"

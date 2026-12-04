@@ -37,7 +37,8 @@ fi
 if gum confirm "Are you sure you want to remove '$KEY_NAME'?"; then
 	echo "Removing secret '$KEY_NAME'..."
 
-	export EDITOR="yq --inplace 'del(.[\"$KEY_NAME\"])'"
+	export TARGET_KEY="$KEY_NAME"
+	export EDITOR='yq --inplace "del(.[strenv(TARGET_KEY)])"'
 	sops edit "$SOPS_FILE"
 
 	echo "Secret '$KEY_NAME' removed."

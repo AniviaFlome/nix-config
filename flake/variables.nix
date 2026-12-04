@@ -31,7 +31,7 @@
     mail-desktop = "thunderbird.desktop";
     music = "spotify";
     music-desktop = "spotify.desktop";
-    office = "onlyoffice-desktopeditor";
+    office = "onlyoffice-desktopeditors";
     office-desktop = "onlyoffice-desktopeditors.desktop";
     terminal = "kitty";
     terminal-desktop = "kitty.desktop";

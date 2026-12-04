@@ -10,7 +10,7 @@ CYAN='\033[0;36m'
 RED_BOLD='\033[1;31m'
 NC='\033[0m'
 
-SYSTEM_KEY_FILE="${SOPS_AGE_KEY_FILE:-/var/lib/sops/age-keys.txt}"
+SYSTEM_KEY_FILE="${SOPS_AGE_KEY_FILE:-/var/lib/sops-nix/keys.txt}"
 
 FORCE=false
 
@@ -24,7 +24,7 @@ show_help() {
 	echo "  -f, --force      Overwrite the key file if it already exists (implied if content differs)"
 	echo
 	echo "Environment:"
-	echo "  SOPS_AGE_KEY_FILE  Path to install the key to (default: /var/lib/sops/age-keys.txt)"
+	echo "  SOPS_AGE_KEY_FILE  Path to install the key to (default: /var/lib/sops-nix/keys.txt)"
 }
 
 while [ $# -gt 0 ]; do
@@ -50,15 +50,17 @@ echo
 
 printf "${CYAN}Please enter your passphrase when prompted by ${YELLOW_BOLD}age${CYAN}...${NC}\n"
 
-TMP_KEY=$(mktemp) || {
-	echo "Failed to create temp file"
+umask 077
+TMP_DIR=$(mktemp -d) || {
+	echo "Failed to create temp dir"
 	exit 1
 }
+trap 'rm -rf "$TMP_DIR"' EXIT INT TERM
+TMP_KEY="$TMP_DIR/key.txt"
 
 AGE_FILE="keys.txt.age"
 if [ ! -f "$AGE_FILE" ]; then
 	printf "${RED_BOLD}✗ Could not find encrypted key file at $AGE_FILE${NC}\n"
-	rm -f "$TMP_KEY"
 	exit 1
 fi
 
@@ -69,7 +71,6 @@ if age --decrypt --output "$TMP_KEY" "$AGE_FILE"; then
 	if [ -f "$SYSTEM_KEY_FILE" ]; then
 		if cmp -s "$TMP_KEY" "$SYSTEM_KEY_FILE" && [ "$FORCE" = false ]; then
 			printf "${GREEN}✓ System master key is already up to date at $SYSTEM_KEY_FILE${NC}\n"
-			rm -f "$TMP_KEY"
 			exit 0
 		else
 			printf "${YELLOW_BOLD}System key differs or force enabled. Updating $SYSTEM_KEY_FILE...${NC}\n"
@@ -78,22 +79,15 @@ if age --decrypt --output "$TMP_KEY" "$AGE_FILE"; then
 		printf "${CYAN}Installing master key to system location ($SYSTEM_KEY_FILE)...${NC}\n"
 	fi
 
-	if sudo mkdir -p "$(dirname "$SYSTEM_KEY_FILE")" &&
-		sudo cp "$TMP_KEY" "$SYSTEM_KEY_FILE" &&
-		sudo chown root:wheel "$SYSTEM_KEY_FILE" &&
-		sudo chmod 440 "$SYSTEM_KEY_FILE"; then
+	if sudo install -D -o root -g wheel -m 0440 "$TMP_KEY" "$SYSTEM_KEY_FILE"; then
 		printf "${GREEN}✓ Successfully installed key to system location!${NC}\n"
 	else
 		printf "${RED_BOLD}✗ Failed to install key to system location.${NC}\n"
-		rm -f "$TMP_KEY"
 		exit 1
 	fi
-
-	rm -f "$TMP_KEY"
 else
 	echo
 	printf "${RED_BOLD}✗ Decryption failed.${NC}\n"
 	echo "Please check your passphrase and try again."
-	rm -f "$TMP_KEY"
 	exit 1
 fi

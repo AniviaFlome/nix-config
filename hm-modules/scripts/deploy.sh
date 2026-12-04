@@ -31,10 +31,37 @@ HOSTNAME="$5"
 PORT="${6:-22}"
 FOLDER_NAME="${7:-nix-config}"
 
-echo "Syncing $FOLDER_NAME to $USER@$HOST:$RPATH/$FOLDER_NAME (port $PORT)..."
-rsync -av --filter=':- .gitignore' -e "ssh -l $USER -oport=$PORT" "$LOCAL_PATH/" "$USER@$HOST:$RPATH/$FOLDER_NAME"
+case "$PORT" in
+'' | *[!0-9]*)
+	echo "Error: PORT must be numeric: $PORT" >&2
+	exit 1
+	;;
+esac
+
+case "$USER" in
+'' | *[!A-Za-z0-9._-]*)
+	echo "Error: Invalid SSH username: $USER" >&2
+	exit 1
+	;;
+esac
+
+case "$HOSTNAME" in
+'' | *[!A-Za-z0-9._-]*)
+	echo "Error: Invalid flake hostname: $HOSTNAME" >&2
+	exit 1
+	;;
+esac
+
+sh_quote() {
+	printf "'%s'" "$(printf '%s' "$1" | sed "s/'/'\\\\''/g")"
+}
+
+REMOTE_DIR="$RPATH/$FOLDER_NAME"
+
+echo "Syncing $FOLDER_NAME to $USER@$HOST:$REMOTE_DIR (port $PORT)..."
+rsync -av --filter=':- .gitignore' -e "ssh -l $USER -p $PORT" "$LOCAL_PATH/" "$USER@$HOST:$REMOTE_DIR"
 
 echo "Rebuilding NixOS on $HOST with configuration $HOSTNAME..."
-ssh -l "$USER" -p "$PORT" "$HOST" "cd $RPATH/$FOLDER_NAME && sudo nixos-rebuild switch --flake .#$HOSTNAME"
+ssh -l "$USER" -p "$PORT" "$HOST" "cd $(sh_quote "$REMOTE_DIR") && sudo nixos-rebuild switch --flake $(sh_quote ".#$HOSTNAME")"
 
 echo "Deploy complete!"

@@ -26,4 +26,4 @@ echo "Playing $COUNT videos in order:"
 awk '{print NR". "$0}' "$PLAYLIST"
 
 # Launch mpv with the playlist
-exec mpv --playlist="$PLAYLIST"
+mpv --playlist="$PLAYLIST"

@@ -38,15 +38,16 @@ if [ -z "$VALUE" ]; then
 	exit 1
 fi
 
-JSON_VALUE=$(jq --null-input --arg v "$VALUE" '$v')
-
-EXTRACT_PATH='["'"$KEY_NAME"'"]'
+umask 077
+TMP_DIR=$(mktemp -d)
+trap 'rm -rf "$TMP_DIR"' EXIT INT TERM
+VAL_FILE="$TMP_DIR/val"
+printf '%s' "$VALUE" >"$VAL_FILE"
 
 echo "Setting secret '$KEY_NAME'..."
-sops --set "$EXTRACT_PATH $JSON_VALUE" "$SOPS_FILE"
-
-echo "Sorting keys alphabetically..."
-export EDITOR="yq --inplace 'sort_keys(..)'"
+export TARGET_KEY="$KEY_NAME"
+export VAL_FILE
+export EDITOR='yq --inplace "(.[strenv(TARGET_KEY)] = load_str(strenv(VAL_FILE))) | sort_keys(..)"'
 sops edit "$SOPS_FILE"
 
 echo "Secret '$KEY_NAME' saved successfully."

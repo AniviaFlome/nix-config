@@ -7,7 +7,7 @@
 
   users.users.${username} = {
     extraGroups = [
-      "input"
+      "uinput"
     ];
   };
 }

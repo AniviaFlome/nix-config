@@ -211,12 +211,6 @@
         action = "<cmd>lua vim.diagnostic.jump({ count = -1, float = true })<CR>";
         desc = "Previous diagnostic";
       }
-      {
-        key = "<leader>xq";
-        mode = "n";
-        action = "<cmd>lua vim.diagnostic.setloclist()<CR>";
-        desc = "Open diagnostic [Q]uickfix list";
-      }
 
       # File navigation (LazyVim-style: Snacks explorer primary, Oil for buffer editing)
       {
@@ -282,12 +276,6 @@
         mode = "n";
         action = "<cmd>lua Snacks.bufdelete()<CR>";
         desc = "[Tab] Close buffer [D]elete";
-      }
-      {
-        key = "<leader>bd";
-        mode = "n";
-        action = "<cmd>lua Snacks.bufdelete()<CR>";
-        desc = "[B]uffer [D]elete";
       }
 
       # Quit / session group (<leader>q*)
@@ -391,12 +379,6 @@
         mode = "n";
         action = "<cmd>lua vim.diagnostic.config({ virtual_text = not vim.diagnostic.config().virtual_text })<CR>";
         desc = "[U]I toggle [D]iagnostics";
-      }
-      {
-        key = "<leader>uf";
-        mode = "n";
-        action = "<cmd>lua vim.lsp.toggle_format_on_save and vim.lsp.toggle_format_on_save()<CR>";
-        desc = "[U]I toggle [F]ormat on save";
       }
     ];
 
