@@ -45,7 +45,7 @@
     font = "Noto Sans";
     font-fixed = "Hack";
     font-size = "10";
-    ide-font = "JetBrains Mono";
+    ide-font = "Hack";
 
     wallpaper = self + "/hm-modules/theme/wallpaper/wallpaper.png";
   };

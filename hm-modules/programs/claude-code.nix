@@ -1,9 +1,17 @@
 {
+  config,
+  lib,
   pkgs,
   ...
 }:
 let
-  aiCommon = import ../misc/common/ai-common.nix { inherit pkgs; };
+  aiCommon = import ../misc/common/ai-common.nix {
+    inherit
+      config
+      lib
+      pkgs
+      ;
+  };
 in
 {
   programs.claude-code = {
@@ -11,6 +19,7 @@ in
     enableMcpIntegration = true;
     inherit (aiCommon) commands;
     inherit (aiCommon) skills;
+    inherit (aiCommon) context;
     settings = {
 
     };

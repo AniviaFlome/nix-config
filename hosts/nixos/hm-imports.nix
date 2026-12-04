@@ -16,6 +16,7 @@
     ../../hm-modules/misc/xdg.nix
     # Programs
     ../../hm-modules/programs/atuin.nix
+    ../../hm-modules/programs/antigravity.nix
     ../../hm-modules/programs/bash.nix
     ../../hm-modules/programs/bat.nix
     ../../hm-modules/programs/dank-calendar.nix
@@ -26,7 +27,6 @@
     ../../hm-modules/programs/fish.nix
     ../../hm-modules/programs/git.nix
     ../../hm-modules/programs/herdr.nix
-    ../../hm-modules/programs/helix.nix
     ../../hm-modules/programs/kate.nix
     ../../hm-modules/programs/kitty.nix
     ../../hm-modules/programs/konsole.nix
@@ -55,6 +55,7 @@
     ../../hm-modules/programs/steam.nix
     ../../hm-modules/programs/thunderbird.nix
     ../../hm-modules/programs/weston.nix
+    ../../hm-modules/programs/wow.nix
     ../../hm-modules/programs/zed.nix
     ../../hm-modules/programs/zen-browser
     ../../hm-modules/programs/zoxide.nix

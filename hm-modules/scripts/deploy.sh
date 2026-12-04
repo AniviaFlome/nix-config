@@ -4,23 +4,23 @@ set -eu
 # Deploy nix-config to remote host and rebuild
 
 usage() {
-  echo "Usage: $(basename "$0") LOCAL_PATH USER HOST REMOTE_PATH HOSTNAME [PORT] [FOLDER_NAME]"
-  echo ""
-  echo "Sync nix-config to remote host and rebuild NixOS"
-  echo ""
-  echo "Arguments:"
-  echo "  LOCAL_PATH  Local path to nix-config directory"
-  echo "  USER        SSH username"
-  echo "  HOST        Remote host address"
-  echo "  REMOTE_PATH Remote path for nix-config"
-  echo "  HOSTNAME    NixOS configuration name from flake"
-  echo "  PORT        SSH port (default: 22)"
-  echo "  FOLDER_NAME Remote folder name (default: nix-config)"
-  exit 1
+	echo "Usage: $(basename "$0") LOCAL_PATH USER HOST REMOTE_PATH HOSTNAME [PORT] [FOLDER_NAME]"
+	echo ""
+	echo "Sync nix-config to remote host and rebuild NixOS"
+	echo ""
+	echo "Arguments:"
+	echo "  LOCAL_PATH  Local path to nix-config directory"
+	echo "  USER        SSH username"
+	echo "  HOST        Remote host address"
+	echo "  REMOTE_PATH Remote path for nix-config"
+	echo "  HOSTNAME    NixOS configuration name from flake"
+	echo "  PORT        SSH port (default: 22)"
+	echo "  FOLDER_NAME Remote folder name (default: nix-config)"
+	exit 1
 }
 
 if [ $# -lt 5 ] || [ $# -gt 7 ]; then
-  usage
+	usage
 fi
 
 LOCAL_PATH="$1"

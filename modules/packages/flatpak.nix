@@ -26,6 +26,10 @@
         name = "cordial";
         location = "https://luohoa97.github.io/cordial/cordial.flatpakrepo";
       }
+      {
+        name = "ladybird";
+        location = "https://flatpak.ladybird.org/ladybird.flatpakrepo";
+      }
     ];
     packages =
       (
@@ -53,6 +57,10 @@
         {
           appId = "io.github.luohoa97.Cordial";
           origin = "cordial";
+        }
+        {
+          appId = "org.ladybird.Ladybird";
+          origin = "ladybird";
         }
       ];
     overrides = {

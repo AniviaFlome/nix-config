@@ -19,6 +19,7 @@ in
   inputs.nur.overlays.default
   inputs.waydroid-nvidia-nix.overlays.default
   inputs.millennium.overlays.default
+  inputs.nix-warcraft.overlays.default
   (final: prev: {
     stable = mkNixpkgs inputs.nixpkgs-stable final.stdenv.hostPlatform.system;
     master = mkNixpkgs inputs.nixpkgs-master final.stdenv.hostPlatform.system;
@@ -38,9 +39,6 @@ in
         });
       }
     );
-    qutebrowser = prev.qutebrowser.override {
-      enableWideVine = true;
-    };
     prismlauncher = prev.prismlauncher.override {
       additionalLibs = with prev; [
         bzip2

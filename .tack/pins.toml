@@ -1,0 +1,163 @@
+# tack pins — edit by hand or with `tack add / rm / alias`
+# nix reads pins.lock.json; this file drives `tack update`
+
+[tack]
+recomposable = true
+
+[all_follow]
+nixpkgs = "nixpkgs"
+nixpkgs-stable = "nixpkgs-stable"
+flake-parts = "flake-parts"
+treefmt-nix = "treefmt-nix"
+home-manager = "home-manager"
+proton-ge-nix = "proton-ge-nix"
+
+[inputs.bedrock-on-linux]
+url = "github:Wyze3306/BedrockOnLinux"
+
+[inputs.bootvine]
+url = "git+https://codeberg.org/wvhulle/bootvine"
+
+[inputs.cachy-tweaks]
+url = "github:AniviaFlome/cachy-tweaks-flake"
+
+[inputs.catppuccin]
+url = "github:catppuccin/nix"
+
+[inputs.dankcalendar]
+url = "github:AvengeMedia/dankcalendar"
+
+[inputs.disko]
+url = "github:nix-community/disko"
+
+[inputs.dms]
+url = "github:AvengeMedia/DankMaterialShell"
+
+[inputs.dms-plugin-registry]
+url = "github:AvengeMedia/dms-plugin-registry"
+
+[inputs.firefox-addons]
+url = "git+https://gitlab.com/rycee/nur-expressions.git"
+dir = "pkgs/firefox-addons"
+
+[inputs.flake-parts]
+url = "github:hercules-ci/flake-parts"
+
+[inputs.helium]
+url = "github:schembriaiden/helium-browser-nix-flake"
+
+[inputs.home-manager]
+url = "github:nix-community/home-manager/master"
+
+[inputs.inir]
+url = "github:snowarch/iNiR"
+
+[inputs.kopuz]
+url = "github:temidaradev/kopuz"
+
+[inputs.mango]
+url = "github:mangowm/mango"
+
+[inputs.millennium]
+url = "github:SteamClientHomebrew/Millennium"
+dir = "packages/nix"
+
+[inputs.multiverse]
+url = "github:fzakaria/nixpkgs-multiverse"
+
+[inputs.niri]
+url = "github:epireyn/niri-flake"
+
+[inputs.niri-fork]
+url = "github:urayde/niri"
+
+[inputs.nirikit]
+url = "github:AniviaFlome/nirikit"
+
+# Intentionally skips nixpkgs follow
+[inputs.nix-cachyos-kernel]
+url = "github:xddxdd/nix-cachyos-kernel/release"
+exclude_follow = ["nixpkgs"]
+
+[inputs.nix-flatpak]
+url = "github:gmodena/nix-flatpak?ref=latest"
+
+[inputs.nix-index-database]
+url = "github:nix-community/nix-index-database"
+
+[inputs.nix-mineral]
+url = "github:cynicsketch/nix-mineral"
+follows = { nixpkgs = "nixpkgs-stable" }
+
+[inputs.nix-repository]
+url = "github:AniviaFlome/nix-repository"
+
+[inputs.nix-warcraft]
+url = "github:raccube/nix-warcraft/amirdrassil"
+
+[inputs.nix-webapps]
+url = "github:AniviaFlome/nix-webapps"
+
+[inputs.nixcord]
+url = "github:kaylorben/nixcord"
+follows = { nixpkgs = "nixpkgs-stable", nixpkgs-ci = "nixpkgs", nixpkgs-packages = "nixpkgs" }
+
+[inputs.nixdatifier]
+url = "github:Muddyblack/nixdatifier"
+
+[inputs.nixgrep]
+url = "github:AniviaFlome/nixgrep"
+
+[inputs.nixos-cli]
+url = "github:nix-community/nixos-cli"
+
+[inputs.nixos-hardware]
+url = "github:NixOS/nixos-hardware/master"
+
+[inputs.nixpkgs]
+url = "github:nixos/nixpkgs/nixos-unstable"
+
+[inputs.nixpkgs-master]
+url = "github:nixos/nixpkgs/master"
+
+[inputs.nixpkgs-stable]
+url = "https://flakehub.com/f/NixOS/nixpkgs/*.tar.gz"
+
+[inputs.nur]
+url = "github:nix-community/NUR"
+
+[inputs.nvf]
+url = "github:notashelf/nvf"
+
+[inputs.plasma-manager]
+url = "github:nix-community/plasma-manager"
+
+[inputs.proton-ge-nix]
+url = "github:Daaboulex/proton-ge-nix"
+
+[inputs.sops-nix]
+url = "github:Mic92/sops-nix"
+
+[inputs.spicetify-nix]
+url = "github:Gerg-L/spicetify-nix"
+
+[inputs.steam-config-nix]
+url = "github:different-name/steam-config-nix"
+
+[inputs.tack]
+url = "github:manic-systems/tack"
+
+[inputs.tmenu]
+url = "github:AniviaFlome/tmenu"
+
+[inputs.treefmt-nix]
+url = "github:numtide/treefmt-nix"
+
+[inputs.vesktop-plugins]
+url = "github:AniviaFlome/vesktop-plugins"
+
+[inputs.waydroid-nvidia-nix]
+url = "github:yigexuanmu/waydroid-nvidia-nix?rev=180697edb1ea2c53fed49d6a07d20a39af563083"
+
+[inputs.zen-browser]
+url = "github:0xc000022070/zen-browser-flake"

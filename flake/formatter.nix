@@ -20,6 +20,7 @@
       settings = {
         walk = "filesystem";
         global.excludes = [
+          ".tack/**"
           "LICENSE"
           "*.{gif,png,svg,tape,mts,lock,mod,sum,env,envrc,gitignore,pages}"
         ];

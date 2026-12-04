@@ -2,8 +2,9 @@
 
 ## Architecture
 
-NixOS flake built with **flake-parts**. The top-level `flake.nix` only declares inputs and calls `mkFlake`; real wiring lives in `flake/` and `hosts/<name>/flake.nix`. `flake/default.nix` imports every flake-parts module and host — that file is the source of truth for which hosts exist.
+NixOS flake built with **flake-parts** and **[manic-systems/tack](https://github.com/manic-systems/tack)** for input pinning. Inputs are declared in `.tack/pins.toml` and locked in `.tack/pins.lock.json` via `tack update` (`just update`); the top-level `flake.nix` is a thin shim that imports `./.tack` and calls `mkFlake`. Real wiring lives in `flake/` and `hosts/<name>/flake.nix`. `flake/default.nix` imports every flake-parts module and host — that file is the source of truth for which hosts exist.
 
+- `.tack/` — `tack` pin manifest (`pins.toml`), lockfile (`pins.lock.json`), and Nix resolver (`default.nix`)
 - `flake/` — flake-parts modules: `variables.nix` (shared vars), `lib.nix` (extends `nixpkgs.lib` with `relativeToRoot`), `formatter.nix` (treefmt), `shell.nix` (devShell)
 - `hosts/` — per-host configs; each has its own `flake.nix` defining `flake.nixosConfigurations.<name>`, plus `configuration.nix`, `imports.nix` (system modules). The `nixos` host also has `hm-imports.nix` (home-manager modules) and `hardware-custom.nix`.
 - `modules/` — NixOS system-level modules grouped by category (`gaming/`, `packages/`, `programs/`, `security/`, `server/`, `system/`, `theme/`)
@@ -34,6 +35,7 @@ ISOs: `just iso-normal` / `just iso-minimal` (or `build-iso.yml` workflow_dispat
 
 ## Commands
 
+- `tack update` / `just update` — update `.tack/pins.lock.json` from `.tack/pins.toml` (`tack look` to preview updates, `tack undo` to roll back)
 - `nix fmt` — format everything (treefmt: nixfmt, deadnix, statix, shfmt, keep-sorted)
 - `just code` — lint (`statix check; deadnix`; semicolon means deadnix runs even if statix fails — exit code is deadnix's)
 

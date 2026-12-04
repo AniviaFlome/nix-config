@@ -1,8 +1,13 @@
 {
   inputs,
+  options,
+  pkgs,
   wallpaper,
   ...
 }:
+let
+  baseDmsPkg = options.programs.dank-material-shell.package.default;
+in
 {
   imports = [
     inputs.dms.homeModules.dank-material-shell
@@ -12,6 +17,19 @@
 
   programs.dank-material-shell = {
     enable = true;
+    # Workaround for upstream Nix+DMS 2.2 bug: `dms restart` without systemd re-execs
+    # `.dms-wrapped` directly (bypassing wrapProgram's `-c` flag) and fails unless DMS_SHELL_DIR is set.
+    package = pkgs.symlinkJoin {
+      name = "${baseDmsPkg.name}-with-shell-dir";
+      paths = [ baseDmsPkg ];
+      nativeBuildInputs = [ pkgs.makeWrapper ];
+      postBuild = ''
+        rm "$out/bin/dms"
+        makeWrapper "${baseDmsPkg}/bin/dms" "$out/bin/dms" \
+          --set DMS_SHELL_DIR "${baseDmsPkg}/share/quickshell/dms"
+      '';
+      inherit (baseDmsPkg) meta;
+    };
     enableSystemMonitoring = true;
     enableVPN = true;
     enableDynamicTheming = false;
@@ -34,7 +52,6 @@
 
     plugins = {
       dankKDEConnect.enable = true;
-      linuxWallpaperEngine.enable = true;
     };
 
     settings = {
@@ -80,20 +97,27 @@
               enabled = true;
             }
             {
-              id = "cpuTemp";
+              id = "sysmon";
               enabled = true;
-              minimumWidth = true;
-            }
-            {
-              id = "cpuUsage";
-              enabled = true;
-              minimumWidth = true;
-            }
-            {
-              id = "memUsage";
-              enabled = true;
-              minimumWidth = true;
-              showInGb = false;
+              separator = "separate";
+              popout = "processes";
+              metrics = [
+                {
+                  device = "cpu";
+                  vals = [
+                    "temp"
+                    "usage"
+                  ];
+                }
+                {
+                  device = "memory";
+                  vals = [ "used" ];
+                }
+                {
+                  device = "gpu:10de:28e1";
+                  vals = [ "usage" ];
+                }
+              ];
             }
           ];
           centerWidgets = [
@@ -139,6 +163,8 @@
     session = {
       wallpaperPath = wallpaper;
       showThirdPartyPlugins = true;
+      # Monitor the RTX 4050 (10de:28e1); DMS reads GPU stats only for IDs listed here.
+      enabledGpuPciIds = [ "10de:28e1" ];
     };
   };
 }

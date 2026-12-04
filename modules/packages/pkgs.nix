@@ -13,7 +13,6 @@
     antimicrox
     anup
     bats
-    bedrock-on-linux
     bolt-launcher
     brightnessctl
     btrfs-progs
@@ -80,7 +79,6 @@
     motrix-beta
     mousam
     mpv
-    mullvad-browser
     navi
     neovim
     nicotine-plus
@@ -90,19 +88,19 @@
     nixd
     nixgrep
     nixpkgs-review
+    nodejs
     normcap
     ntfs3g
     nurl
     nuvio
     nvd
-    stable.onlyoffice-desktopeditors
+    obsidian
     openrct2
     optnix
     osu-beatmap-manager
     osu-lazer
     packwiz
     pdfarranger
-    pixelorama
     prismlauncher
     proton-vpn
     proton-vpn-cli
@@ -117,7 +115,6 @@
     riseup-vpn
     rsync
     ryubing
-    samira
     scrcpy
     shattered-pixel-dungeon
     shellcheck
@@ -125,12 +122,12 @@
     songrec
     spotdl
     spotify-player
+    stable.aseprite
     stable.better-control
     stable.hydralauncher
     stable.kdePackages.kdenlive
     stable.mindustry-wayland
-    stable.openutau
-    stable.zotero
+    stable.onlyoffice-desktopeditors
     starship
     statix
     syncthing
@@ -139,7 +136,6 @@
     textpieces
     thunderbird
     tor
-    tor-browser
     torrra
     umu-launcher
     vlc

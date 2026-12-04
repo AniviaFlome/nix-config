@@ -5,7 +5,7 @@
 }:
 {
   imports = [
-    inputs.nvf.homeManagerModules.default
+    inputs.nvf.homeModules.default
     ./autocmds.nix
     ./keybinds.nix
     ./lsp.nix

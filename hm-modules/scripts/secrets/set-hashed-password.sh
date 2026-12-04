@@ -7,36 +7,36 @@ set -eu
 SOPS_FILE=""
 
 if [ -f "secrets/secrets.yaml" ]; then
-  SOPS_FILE="secrets/secrets.yaml"
+	SOPS_FILE="secrets/secrets.yaml"
 elif [ -f "secrets.yaml" ]; then
-  SOPS_FILE="secrets.yaml"
+	SOPS_FILE="secrets.yaml"
 else
-  echo "Error: Could not find secrets.yaml. Please run from the nix-config directory."
-  exit 1
+	echo "Error: Could not find secrets.yaml. Please run from the nix-config directory."
+	exit 1
 fi
 
 TARGET="${1:-}"
 if [ -z "$TARGET" ]; then
-  TARGET=$(gum choose "user" "root")
+	TARGET=$(gum choose "user" "root")
 fi
 
 if [ "$TARGET" = "root" ]; then
-  SECRET_KEY="unixRootPassword"
+	SECRET_KEY="unixRootPassword"
 else
-  SECRET_KEY="unixPassword"
+	SECRET_KEY="unixPassword"
 fi
 
 while true; do
-  PASSWORD=$(gum input --password --placeholder "Enter new password for $TARGET")
-  if [ -z "$PASSWORD" ]; then
-    echo "Password cannot be empty."
-    continue
-  fi
-  CONFIRM=$(gum input --password --placeholder "Confirm password")
-  if [ "$PASSWORD" = "$CONFIRM" ]; then
-    break
-  fi
-  echo "Passwords do not match. Try again."
+	PASSWORD=$(gum input --password --placeholder "Enter new password for $TARGET")
+	if [ -z "$PASSWORD" ]; then
+		echo "Password cannot be empty."
+		continue
+	fi
+	CONFIRM=$(gum input --password --placeholder "Confirm password")
+	if [ "$PASSWORD" = "$CONFIRM" ]; then
+		break
+	fi
+	echo "Passwords do not match. Try again."
 done
 
 echo "Hashing password..."

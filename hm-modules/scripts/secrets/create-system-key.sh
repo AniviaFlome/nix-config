@@ -13,13 +13,13 @@ NC='\033[0m'
 SOPS_FILE=""
 
 if [ -f "secrets/secrets.yaml" ]; then
-  SOPS_FILE="secrets/secrets.yaml"
+	SOPS_FILE="secrets/secrets.yaml"
 elif [ -f "secrets.yaml" ]; then
-  SOPS_FILE="secrets.yaml"
+	SOPS_FILE="secrets.yaml"
 fi
 
 if [ -n "$SOPS_FILE" ]; then
-  printf "${RED_BOLD}WARNING: This will create a new age key and DELETE '$SOPS_FILE'. ALL EXISTING SECRETS WILL BE LOST.${NC}\n"
+	printf "${RED_BOLD}WARNING: This will create a new age key and DELETE '$SOPS_FILE'. ALL EXISTING SECRETS WILL BE LOST.${NC}\n"
 fi
 
 gum confirm "Continue?" || exit 0
@@ -51,15 +51,15 @@ echo "Ensuring system key is installed..."
 ensure-system-key-exists
 
 if [ -n "$SOPS_FILE" ] && [ -f "$SOPS_FILE" ]; then
-  echo
-  echo "Removing old $SOPS_FILE..."
-  rm -f "$SOPS_FILE"
+	echo
+	echo "Removing old $SOPS_FILE..."
+	rm -f "$SOPS_FILE"
 fi
 
 if [ -d "secrets" ]; then
-  SOPS_FILE="secrets/secrets.yaml"
+	SOPS_FILE="secrets/secrets.yaml"
 else
-  SOPS_FILE="secrets.yaml"
+	SOPS_FILE="secrets.yaml"
 fi
 
 echo

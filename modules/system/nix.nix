@@ -5,6 +5,12 @@
   ...
 }:
 {
+  programs.tack = {
+    enable = true;
+    package = inputs.tack.packages.${pkgs.stdenv.hostPlatform.system}.tack;
+    nixConfTokens = true;
+  };
+
   nix = {
     package = pkgs.lixPackageSets.stable.lix;
     settings = {
@@ -18,6 +24,7 @@
       ];
       substituters = [
         "https://aniviaflome-nix-repository.cachix.org"
+        "https://cache.manic.systems"
         "https://cache.nixos-cuda.org"
         "https://cache.lantian.pub/lantian"
         "https://niri-epireyn.cachix.org"
@@ -27,6 +34,7 @@
       ];
       trusted-public-keys = [
         "aniviaflome-nix-repository.cachix.org-1:P+CE5AN1cNlYCvfAr/8xbKpD3MjdL1ZL9OiA5HJSBBo="
+        "cache.manic.systems-1:s6OZanN8Us8vRi0jVivP3qlMn0cYHBjBALKrNe5nH8s="
         "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M="
         "lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ="
         "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
@@ -52,6 +60,9 @@
     overlays = import ../../overlays { inherit inputs; };
     config = {
       allowUnfree = true;
+      permittedInsecurePackages = [
+        "qutebrowser-3.7.0"
+      ];
     };
   };
 }

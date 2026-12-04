@@ -27,10 +27,7 @@
     micro.enable = true;
     mpv.enable = true;
     nvim.enable = true;
-    # catppuccin/nix still writes programs.opencode.tui (tui.json),
-    # which OpenCode 2 ignores in favor of cli.json.
-    # Theme is managed via programs.opencode.cli in programs/opencode.nix.
-    opencode.enable = false;
+    opencode.enable = true;
     qutebrowser.enable = true;
     obs.enable = true;
     starship.enable = true;
