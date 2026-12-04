@@ -7,35 +7,35 @@ set -eu
 SOPS_FILE="${1:-}"
 
 if [ -z "$SOPS_FILE" ]; then
-  if [ -f "secrets/secrets.yaml" ]; then
-    SOPS_FILE="secrets/secrets.yaml"
-  elif [ -f "secrets.yaml" ]; then
-    SOPS_FILE="secrets.yaml"
-  else
-    echo "Error: Could not find secrets.yaml. Please specify the path or run from the nix-config directory."
-    exit 1
-  fi
+	if [ -f "secrets/secrets.yaml" ]; then
+		SOPS_FILE="secrets/secrets.yaml"
+	elif [ -f "secrets.yaml" ]; then
+		SOPS_FILE="secrets.yaml"
+	else
+		echo "Error: Could not find secrets.yaml. Please specify the path or run from the nix-config directory."
+		exit 1
+	fi
 fi
 
 if [ ! -f "$SOPS_FILE" ]; then
-  echo "Error: $SOPS_FILE not found."
-  exit 1
+	echo "Error: $SOPS_FILE not found."
+	exit 1
 fi
 
 echo "Enter Secret Name:"
 KEY_NAME=$(gum input --placeholder "Secret Name")
 
 if [ -z "$KEY_NAME" ]; then
-  echo "Secret Name is required."
-  exit 1
+	echo "Secret Name is required."
+	exit 1
 fi
 
 echo "Enter Secret Value:"
 VALUE=$(gum write --placeholder "Secret Value")
 
 if [ -z "$VALUE" ]; then
-  echo "Secret Value is required."
-  exit 1
+	echo "Secret Value is required."
+	exit 1
 fi
 
 JSON_VALUE=$(jq --null-input --arg v "$VALUE" '$v')

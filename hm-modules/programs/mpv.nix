@@ -112,13 +112,6 @@
 
       "F7" = "script-binding keybind-visualizer";
       "F8" = "script-binding sub-seek-list";
-
-      # Shaders
-      "Ctrl+1" = ''no-osd change-list glsl-shaders clr ""; show-text "GLSL shaders cleared"'';
-      "Ctrl+2" =
-        ''no-osd change-list glsl-shaders set "${pkgs.adore}/2x_Adore_renarchi_fp32.onnx"; show-text "Adore fp32"'';
-      "Ctrl+3" =
-        ''no-osd change-list glsl-shaders set "${pkgs.adore}/2x_Adore_renarchi_fp16.onnx"; show-text "Adore fp16"'';
     };
   };
 

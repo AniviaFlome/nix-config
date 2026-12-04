@@ -3,7 +3,7 @@
   ...
 }:
 {
-  home.packages = with pkgs; [ kopuz-flake ];
+  home.packages = with pkgs; [ kopuz ];
 
   xdg.configFile."kopuz/settings.toml".source =
     (pkgs.formats.toml { }).generate "kopuz-settings.toml"

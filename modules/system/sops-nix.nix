@@ -2,6 +2,7 @@
   config,
   pkgs,
   inputs,
+  lib,
   ...
 }:
 {
@@ -18,18 +19,21 @@
     };
 
     secrets = {
-      "syncthing-password" = {
-        mode = "0400";
-        owner = config.services.syncthing.user;
-      };
       "nix-access-token" = {
         mode = "0400";
       };
       "vps-password" = {
         mode = "0400";
+        neededForUsers = true;
       };
       "wifi-psk" = {
         mode = "0400";
+      };
+    }
+    // lib.optionalAttrs config.services.syncthing.enable {
+      "syncthing-password" = {
+        mode = "0400";
+        owner = config.services.syncthing.user;
       };
     };
   };

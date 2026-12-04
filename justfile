@@ -42,3 +42,11 @@ sync USER HOST PATH:
 [doc('Check percentage of nixpkgs cached')]
 weather HOST:
   nix shell nixpkgs#nix-weather -c nix-weather --name {{HOST}} --config {{justfile_directory()}}
+
+[doc('Check for available tack pin updates')]
+look *ARGS:
+  tack look {{ARGS}}
+
+[doc('Update tack pins')]
+update *ARGS:
+  tack update {{ARGS}}

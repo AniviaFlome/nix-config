@@ -22,5 +22,5 @@ powerprofilesctl set "$next"
 echo "Power Profile Switched to: $next"
 
 if "$notification"; then
-  notify-send "Power Profile Switched" "$next"
+	notify-send "Power Profile Switched" "$next"
 fi

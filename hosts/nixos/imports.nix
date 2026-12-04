@@ -19,6 +19,7 @@
     ../../modules/programs/kdeconnect.nix
     ../../modules/programs/nixos-cli.nix
     ../../modules/programs/obs-studio.nix
+    ../../modules/programs/ollama.nix
     ../../modules/programs/oom.nix
     ../../modules/programs/podman.nix
     ../../modules/programs/snapper.nix
@@ -28,6 +29,7 @@
     # ../../modules/programs/zapret.nix
     # Security
     ../../modules/security/apparmor.nix
+    ../../modules/security/eac
     ../../modules/security/fail2ban.nix
     ../../modules/security/firewall.nix
     # Server
@@ -37,6 +39,7 @@
     ../../modules/system/battery.nix
     ../../modules/system/bluetooth.nix
     ../../modules/system/bootloader.nix
+    ../../modules/system/bootvine.nix
     ../../modules/system/bpftune.nix
     ../../modules/system/cachy.nix
     ../../modules/system/display-manager.nix
@@ -51,7 +54,6 @@
     ../../modules/system/home-manager.nix
     ../../modules/system/nix-ld.nix
     ../../modules/system/pipewire.nix
-    ../../modules/system/resolv.nix
     ../../modules/system/shell.nix
     ../../modules/system/sops-nix.nix
     ../../modules/system/sudo-rs.nix

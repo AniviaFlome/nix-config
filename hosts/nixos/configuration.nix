@@ -19,5 +19,15 @@
     ];
   };
 
+  services.logind = {
+    lidSwitch = "ignore";
+    lidSwitchExternalPower = "ignore";
+  };
+
+  security.eac = {
+    enable = true;
+    kmps = [ "nvidia-open" ];
+  };
+
   system.stateVersion = "24.05";
 }

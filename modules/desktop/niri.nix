@@ -14,6 +14,7 @@
   };
 
   environment.systemPackages = with pkgs; [
+    gnome-control-center
     nautilus
     xwayland-satellite
   ];

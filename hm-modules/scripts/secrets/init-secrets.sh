@@ -13,48 +13,48 @@ INSTALL_KEY=true
 DIR=""
 
 while [ $# -gt 0 ]; do
-  case "$1" in
-  --passphrase)
-    PASSPHRASE="$2"
-    shift 2
-    ;;
-  --password)
-    PASSWORD="$2"
-    shift 2
-    ;;
-  --ssh-comment)
-    SSH_COMMENT="$2"
-    shift 2
-    ;;
-  --key-output)
-    KEY_OUTPUT="$2"
-    shift 2
-    ;;
-  --no-install-key)
-    INSTALL_KEY=false
-    shift
-    ;;
-  --dir)
-    DIR="$2"
-    shift 2
-    ;;
-  *)
-    echo "Unknown option: $1"
-    exit 1
-    ;;
-  esac
+	case "$1" in
+	--passphrase)
+		PASSPHRASE="$2"
+		shift 2
+		;;
+	--password)
+		PASSWORD="$2"
+		shift 2
+		;;
+	--ssh-comment)
+		SSH_COMMENT="$2"
+		shift 2
+		;;
+	--key-output)
+		KEY_OUTPUT="$2"
+		shift 2
+		;;
+	--no-install-key)
+		INSTALL_KEY=false
+		shift
+		;;
+	--dir)
+		DIR="$2"
+		shift 2
+		;;
+	*)
+		echo "Unknown option: $1"
+		exit 1
+		;;
+	esac
 done
 
 if [ -z "$PASSPHRASE" ] || [ -z "$PASSWORD" ] || [ -z "$SSH_COMMENT" ]; then
-  echo "Usage: init-secrets --passphrase <passphrase> --password <password> --ssh-comment <comment>"
-  echo "  [--key-output <path>]    Write decrypted age key to this path"
-  echo "  [--no-install-key]       Skip installing system key via sudo"
-  echo "  [--dir <path>]           Secrets repo directory (default: cwd)"
-  exit 1
+	echo "Usage: init-secrets --passphrase <passphrase> --password <password> --ssh-comment <comment>"
+	echo "  [--key-output <path>]    Write decrypted age key to this path"
+	echo "  [--no-install-key]       Skip installing system key via sudo"
+	echo "  [--dir <path>]           Secrets repo directory (default: cwd)"
+	exit 1
 fi
 
 if [ -n "$DIR" ]; then
-  cd "$DIR"
+	cd "$DIR"
 fi
 
 SYSTEM_KEY_FILE="${SOPS_AGE_KEY_FILE:-/var/lib/sops/age-keys.txt}"
@@ -69,16 +69,16 @@ echo "Encrypting key to keys.txt.age..."
 printf '%s\n%s\n' "$PASSPHRASE" "$PASSPHRASE" | script -qc "age --passphrase --armor --output keys.txt.age $TMP_KEY" /dev/null >/dev/null
 
 if [ "$INSTALL_KEY" = true ]; then
-  echo "Installing system key..."
-  sudo mkdir -p "$(dirname "$SYSTEM_KEY_FILE")"
-  sudo cp "$TMP_KEY" "$SYSTEM_KEY_FILE"
-  sudo chown root:wheel "$SYSTEM_KEY_FILE"
-  sudo chmod 440 "$SYSTEM_KEY_FILE"
+	echo "Installing system key..."
+	sudo mkdir -p "$(dirname "$SYSTEM_KEY_FILE")"
+	sudo cp "$TMP_KEY" "$SYSTEM_KEY_FILE"
+	sudo chown root:wheel "$SYSTEM_KEY_FILE"
+	sudo chmod 440 "$SYSTEM_KEY_FILE"
 fi
 
 if [ -n "$KEY_OUTPUT" ]; then
-  echo "Writing decrypted key to $KEY_OUTPUT..."
-  cp "$TMP_KEY" "$KEY_OUTPUT"
+	echo "Writing decrypted key to $KEY_OUTPUT..."
+	cp "$TMP_KEY" "$KEY_OUTPUT"
 fi
 
 export SOPS_AGE_KEY=$(cat "$TMP_KEY")

@@ -50,7 +50,6 @@
     "rcutree.enable_rcu_lazy=1"
     "rtc_cmos.use_acpi_alarm=1"
     "video=1920x1080"
-    "pcie_aspm=off"
   ];
 
   services.xserver.videoDrivers = [ "nvidia" ]; # Load nvidia driver for Xorg and Wayland

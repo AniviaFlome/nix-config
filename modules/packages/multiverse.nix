@@ -7,8 +7,5 @@
 
   multiverse = {
     enable = true;
-    pins = {
-      opencode = "1.18.29";
-    };
   };
 }

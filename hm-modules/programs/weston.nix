@@ -1,9 +1,16 @@
 {
+  lib,
   pkgs,
+  file,
+  terminal,
   wallpaper,
   ...
 }:
 {
+  home.packages = with pkgs; [
+    weston
+  ];
+
   xdg.configFile."weston.ini" = {
     text = ''
       [keyboard]
@@ -26,20 +33,19 @@
       cursor-size=24
 
       [launcher]
-      path=${pkgs.tofi}/bin/tofi-drun
+      icon=${pkgs.weston}/share/weston/home.png
+      path=${lib.getExe' pkgs.tofi "tofi-drun"}
       displayname=Launcher
 
       [launcher]
-      path=${pkgs.kdePackages.dolphin}/bin/dolphin
+      icon=${pkgs.adwaita-icon-theme}/share/icons/Adwaita/16x16/places/folder.png
+      path=${lib.getExe pkgs.kdePackages.${file}}
       displayname=File Manager
 
       [launcher]
-      path=${pkgs.kitty}/bin/kitty
+      icon=${pkgs.${terminal}}/share/icons/hicolor/256x256/apps/${terminal}.png
+      path=${lib.getExe pkgs.${terminal}}
       displayname=Terminal
     '';
   };
-
-  home.packages = with pkgs; [
-    weston
-  ];
 }

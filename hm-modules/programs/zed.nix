@@ -5,6 +5,7 @@
 {
   programs.zed-editor = {
     enable = true;
+    enableMcpIntegration = true;
     extraPackages = with pkgs; [
       marksman
       nil
@@ -17,7 +18,7 @@
       "git-firefly"
       "github-actions"
       "ini"
-      "justfile"
+      "just"
       "kdl"
       "log"
       "lua"
@@ -28,7 +29,6 @@
       "toml"
       "xml"
     ];
-    enableMcpIntegration = true;
     userTasks = [
       {
         label = "json2nix";

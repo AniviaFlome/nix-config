@@ -69,3 +69,5 @@ For each bug, document:
 - Document assumptions and respect rate limits.
 
 Use variables like ${repositoryName} for repository-specific details. Provide detailed documentation and code examples when necessary.
+
+Do not create files for documentation and reports, if not explicitly requested, only mention them in the session.

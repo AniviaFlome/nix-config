@@ -1,4 +1,5 @@
 {
+  config,
   inputs,
   pkgs,
   ...
@@ -6,11 +7,17 @@
 {
   imports = [ inputs.nixcord.homeModules.nixcord ];
 
+  home.file."${config.xdg.configHome}/vesktop/settings.json".force = true;
+
   programs.nixcord = {
     enable = true;
     discord.enable = false;
     userPlugins.QuickFind = inputs.vesktop-plugins.plugins.QuickFind;
-    extraConfig.plugins.QuickFind.enable = true;
+    extraConfig.plugins.QuickFind = {
+      enable = true;
+      friendsOnly = true;
+      kindOrder = "servers-first";
+    };
     vesktop = {
       enable = true;
       package = pkgs.vesktop;
@@ -40,10 +47,9 @@
           idleTimeout = 0.0;
         };
         experiments.enable = true;
-        expressionCloner.enable = true;
+        expressionManager.enable = true;
         fakeNitro.enable = true;
         fixImagesQuality.enable = true;
-        fixYoutubeEmbeds.enable = true;
         imageZoom = {
           enable = true;
           size = 500.0;
@@ -60,7 +66,6 @@
         volumeBooster.enable = true;
         webKeybinds.enable = true;
         webScreenShareFixes.enable = true;
-        youtubeAdblock.enable = true;
       };
     };
   };

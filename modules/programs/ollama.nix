@@ -8,7 +8,7 @@
     package = pkgs.stable.ollama-cuda;
     openFirewall = false;
     loadModels = [
-      "gemma4:e2b"
+
     ];
   };
 }

@@ -4,6 +4,7 @@
     profiles = {
       https = {
         priority = 100;
+        hosts.autodetect.enable = true;
         parameters = [
           "--filter-tcp=443"
           "--payload=tls_client_hello"
@@ -12,6 +13,7 @@
       };
       http = {
         priority = 200;
+        hosts.autodetect.enable = true;
         parameters = [
           "--filter-tcp=80"
           "--payload=http_req"
@@ -20,7 +22,10 @@
       };
     };
     firewall = {
-      tcpPorts = [ 80 443 ];
+      tcpPorts = [
+        80
+        443
+      ];
       udpPorts = [ ];
     };
   };

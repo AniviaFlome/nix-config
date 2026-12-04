@@ -14,13 +14,13 @@
         command = "${pkgs.mcp-nixos}/bin/mcp-nixos";
         args = [ ];
       };
-      reddit-mcp-buddy = {
-        command = "${pkgs.reddit-mcp-buddy}/bin/reddit-mcp-buddy";
-        args = [ ];
+      agent-device = {
+        command = "${pkgs.agent-device}/bin/agent-device";
+        args = [ "mcp" ];
       };
-      mobile-mcp = {
-        command = "${pkgs.mobile-mcp}/bin/mcp-server-mobile";
-        args = [ ];
+      browse = {
+        command = "${pkgs.browse}/bin/browse";
+        args = [ "mcp" ];
       };
     };
   };

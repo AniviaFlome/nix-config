@@ -21,7 +21,6 @@
     ublock-origin
     user-agent-string-switcher
     violentmonkey
-    zotero-connector
   ];
 
   force = true;
@@ -66,6 +65,7 @@
         "ublock-privacy"
         "ublock-quick-fixes"
         "ublock-unbreak"
+        "ublock-experimental"
         "easylist"
         "easyprivacy"
         "urlhaus-1"
