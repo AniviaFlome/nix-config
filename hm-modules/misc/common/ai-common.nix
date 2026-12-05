@@ -20,6 +20,8 @@
     context7-cli = "${pkgs.ctx7}/share/skills/ctx7/context7-cli";
     i-have-adhd = "${pkgs.i-have-adhd}/share/skills/i-have-adhd";
     herdr = lib.mkIf config.programs.herdr.enable "${pkgs.herdr}/share/skills/herdr/herdr";
+    scoped-commits = ./skills/scoped-commits;
+    semver = ./skills/semver;
   };
 
   agents = ./agents;

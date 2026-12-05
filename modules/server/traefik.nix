@@ -88,7 +88,6 @@
 
         middlewares = {
           # Basic auth for Traefik dashboard and Glances
-          # Provision /run/secrets/traefik-htpasswd via sops-nix (mode 0400, owner traefik)
           # Generate with: htpasswd -nb admin password
           auth.basicAuth.usersFile = "/run/secrets/traefik-htpasswd";
         };

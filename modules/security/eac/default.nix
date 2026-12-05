@@ -1,8 +1,9 @@
 # Easy Anti-Cheat Linux v2 boot path. EAC only trusts boot chains and modules signed
-# by keys on Epic's well-known list, so a hidden `eac` system boots openSUSE's signed
-# systemd-boot and kernel (plus openSUSE-signed KMPs such as nvidia-open) byte-for-byte,
-# with the normal NixOS initrd and userspace on top. Normal boots stay on Limine.
-# Firmware db: sbctl keys + Microsoft + openSUSE Secure Boot CA.
+# by keys on Epic's well-known list, so a hidden `eac` system boots CachyOS's signed
+# systemd-boot and kernel (`linux-cachyos-eac`, plus CachyOS-signed modules such as
+# nvidia-open) byte-for-byte, with the normal NixOS initrd and userspace on top.
+# Normal boots stay on Limine.
+# Firmware db: sbctl keys + Microsoft + CachyOS EAC Secure Boot CA.
 {
   config,
   lib,
@@ -12,16 +13,15 @@
 }:
 let
   cfg = config.security.eac;
-  sources = import ./opensuse/sources.nix;
-  misc = pkgs.callPackage ./opensuse/misc.nix { inherit sources; };
-  kernel = pkgs.callPackage ./opensuse/kernel.nix {
-    inherit sources;
-    inherit (misc) opensuseCA;
-    inherit (cfg) kmps;
-    # Otherwise callPackage fills it from `pkgs.kernelPatches`.
-    kernelPatches = [ ];
+  cachyos = pkgs.cachyosKernels;
+  kernelPackages = cachyos.linuxPackages-cachyos-eac;
+  sdboot = cachyos.systemd-boot-cachyos-signed;
+  cachyosCA = cachyos.cachyos-eac-signing-key;
+  extraModuleMap = {
+    inherit (kernelPackages) r8125;
+    zfs = kernelPackages.zfs_cachyos;
   };
-  kernelPackages = pkgs.linuxPackagesFor kernel;
+  nvidiaCfg = config.hardware.nvidia;
   esp = config.boot.loader.efi.efiSysMountPoint;
 
   # Linked as $out/eac rather than declared as a specialisation: Limine would
@@ -29,36 +29,50 @@ let
   eacSystem =
     (extendModules {
       modules = [
-        (
-          _:
-          {
-            specialisation = lib.mkOverride 0 { };
-            isSpecialisation = lib.mkOverride 0 true;
-            system.nixos.tags = [ "eac" ];
+        (_: {
+          specialisation = lib.mkOverride 0 { };
+          isSpecialisation = lib.mkOverride 0 true;
+          system.nixos.tags = [ "eac" ];
 
-            boot.kernelPackages = lib.mkForce kernelPackages;
-            boot.extraModulePackages = lib.mkForce [ ];
-            boot.kernelPatches = lib.mkForce [ ];
-            boot.kernelParams = [
-              "lockdown=integrity"
-              "iommu.passthrough=0"
-              "intel_iommu=on"
-              "amd_iommu=on"
-              "module.sig_enforce=1"
-              "sysctl.kernel.kexec_load_disabled=1"
-            ]
-            ++ cfg.extraKernelParams;
-            security.lsm = [
-              "lockdown"
-              "integrity"
-            ];
+          boot.kernelPackages = lib.mkForce kernelPackages;
+          boot.extraModulePackages = lib.mkForce (
+            lib.optional nvidiaCfg.enabled (
+              if nvidiaCfg.open then
+                kernelPackages.nvidiaPackages.stable.open
+              else
+                kernelPackages.nvidiaPackages.legacy_580.mod
+            )
+            ++ map (m: extraModuleMap.${m}) cfg.extraModules
+          );
+          boot.zfs.package = lib.mkIf (lib.elem "zfs" cfg.extraModules) (
+            lib.mkForce kernelPackages.zfs_cachyos
+          );
+          boot.kernelPatches = lib.mkForce [ ];
+          boot.kernelParams = [
+            "lockdown=integrity"
+            "iommu.passthrough=0"
+            "intel_iommu=on"
+            "amd_iommu=on"
+            "module.sig_enforce=1"
+            "sysctl.kernel.kexec_load_disabled=1"
+          ]
+          ++ cfg.extraKernelParams;
+          boot.kernel.sysctl."kernel.kexec_load_disabled" = 1;
+          security.lsm = [
+            "lockdown"
+            "integrity"
+          ];
 
-            # Match userspace/firmware version to the openSUSE-signed nvidia-open KMP.
-            hardware.nvidia.package = lib.mkIf (lib.elem "nvidia-open" cfg.kmps && cfg.nvidiaPackage != null) (
-              lib.mkForce (cfg.nvidiaPackage kernelPackages)
-            );
-          }
-        )
+          # Match userspace/firmware version to the CachyOS-signed NVIDIA module.
+          hardware.nvidia.package = lib.mkIf nvidiaCfg.enabled (
+            lib.mkForce (
+              if nvidiaCfg.open then
+                kernelPackages.nvidiaPackages.stable
+              else
+                kernelPackages.nvidiaPackages.legacy_580
+            )
+          );
+        })
       ];
     }).config.system.build.toplevel;
 
@@ -80,7 +94,7 @@ let
         ]
       );
       configurationLimit = toString cfg.configurationLimit;
-      sdboot = misc.opensuseSystemdBoot;
+      inherit sdboot;
       efiLabel = lib.escapeShellArg cfg.efiEntry.label;
       canTouchEfiVariables = if config.boot.loader.efi.canTouchEfiVariables then "1" else "0";
       makePrimary = if cfg.efiEntry.makePrimary then "1" else "0";
@@ -97,7 +111,7 @@ let
       config.systemd.package
     ];
     text = ''
-      # The boot manager must be the openSUSE-signed one: set its firmware entry as
+      # The boot manager must be the CachyOS-signed one: set its firmware entry as
       # BootNext and tell it which entry to pick.
       entry=$(find ${esp}/loader/entries -maxdepth 1 -name 'eac-generation-*.conf' -printf '%f\n' | sort -t- -k3 -n | tail -1)
       [ -n "$entry" ] || {
@@ -145,25 +159,15 @@ let
 in
 {
   options.security.eac = {
-    enable = lib.mkEnableOption "an Easy Anti-Cheat Linux v2 compatible boot path (openSUSE-signed kernel, NixOS userspace)";
+    enable = lib.mkEnableOption "an Easy Anti-Cheat Linux v2 compatible boot path (CachyOS-signed linux-cachyos-eac kernel, NixOS userspace)";
 
-    kmps = lib.mkOption {
-      type = lib.types.listOf (lib.types.enum (lib.attrNames sources.kmps));
+    extraModules = lib.mkOption {
+      type = lib.types.listOf (lib.types.enum (lib.attrNames extraModuleMap));
       default = [ ];
       description = ''
-        openSUSE-signed out-of-tree modules to include. `boot.extraModulePackages`
-        is dropped in the EAC boot, because those modules carry no well-known signature.
-      '';
-    };
-
-    nvidiaPackage = lib.mkOption {
-      type = lib.types.nullOr (lib.types.functionTo lib.types.package);
-      default = kp: kp.nvidiaPackages.legacy_580;
-      defaultText = lib.literalExpression "kp: kp.nvidiaPackages.legacy_580";
-      description = ''
-        Function receiving the EAC `kernelPackages` and returning the NVIDIA userspace
-        package matching the pinned `nvidia-open` KMP version. Applied when `"nvidia-open"`
-        is in `security.eac.kmps`.
+        Optional CachyOS-signed out-of-tree modules to include in the EAC boot
+        (`r8125`, `zfs`). Matching NVIDIA signed modules are included automatically
+        when `hardware.nvidia.enabled` is true.
       '';
     };
 
@@ -189,13 +193,13 @@ in
       label = lib.mkOption {
         type = lib.types.str;
         default = "NixOS EAC";
-        description = "Label of the firmware boot entry for the openSUSE-signed systemd-boot.";
+        description = "Label of the firmware boot entry for the CachyOS-signed systemd-boot.";
       };
       makePrimary = lib.mkOption {
         type = lib.types.bool;
         default = false;
         description = ''
-          Put the openSUSE-signed systemd-boot first in BootOrder. When false,
+          Put the CachyOS-signed systemd-boot first in BootOrder. When false,
           keep Limine primary and use `eac-reboot` to boot into EAC.
         '';
       };
@@ -218,7 +222,8 @@ in
     # it skips symlinks, so the CA is copied.
     systemd.tmpfiles.rules = [
       "d ${cfg.sbctlKeyDir}/keys/custom/db 0700 root root -"
-      "C+ ${cfg.sbctlKeyDir}/keys/custom/db/opensuse-secureboot-ca.der - - - - ${misc.opensuseCA}/opensuse-ca.der"
+      "C+ ${cfg.sbctlKeyDir}/keys/custom/db/cachyos-eac-ca.der - - - - ${cachyosCA}/cachyos-eac-ca.der"
+      "r ${cfg.sbctlKeyDir}/keys/custom/db/opensuse-secureboot-ca.der - - - - -"
       "d /usr/local/bin 0755 root root -"
       # Epic's installer writes its units and a sockets.target drop-in here and fails
       # if the directory is missing. systemd reads it, but the units declared below

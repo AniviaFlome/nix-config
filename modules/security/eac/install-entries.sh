@@ -1,8 +1,8 @@
 #!@bash@/bin/bash
 # Installs the EAC boot path onto the ESP, next to Limine:
 #
-#   $ESP/EFI/nixos-eac/systemd-bootx64.efi     openSUSE-signed systemd-boot (byte-identical)
-#   $ESP/EFI/nixos-eac/<hash>-bzImage.efi      openSUSE-signed kernel (byte-identical)
+#   $ESP/EFI/nixos-eac/systemd-bootx64.efi     CachyOS-signed systemd-boot (byte-identical)
+#   $ESP/EFI/nixos-eac/<hash>-bzImage.efi      CachyOS-signed kernel (byte-identical)
 #   $ESP/EFI/nixos-eac/<hash>-initrd.efi       NixOS initrd of the EAC system ($system/eac)
 #   $ESP/loader/entries/eac-generation-N.conf
 #
@@ -112,7 +112,7 @@ for f in "$dir"/*-bzImage.efi "$dir"/*-initrd*.efi "$entries"/eac-generation-*.c
 	}
 done
 
-# Firmware boot entry pointing straight at the openSUSE-signed systemd-boot.
+# Firmware boot entry pointing straight at the CachyOS-signed systemd-boot.
 if [ "$touchEfiVars" = 1 ]; then
 	findEntry() {
 		efibootmgr | awk -v label="$efiLabel" '

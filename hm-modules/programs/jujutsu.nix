@@ -17,7 +17,8 @@
 
       revset-aliases = {
         "closest(to)" = "heads(::to & bookmarks())";
-        "closest_pushable(to)" = "heads(::to & mutable() & ~description(exact:\"\") & (~empty() | merges()))";
+        "closest_pushable(to)" =
+          "heads(::to & mutable() & ~description(exact:\"\") & (~empty() | merges()))";
       };
 
       aliases = {
