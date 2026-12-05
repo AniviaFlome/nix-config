@@ -29,14 +29,14 @@ else ok "no MOKs enrolled"; fi
 loader=$(efivar "LoaderInfo-$LOADER_GUID")
 image=$(efivar "LoaderImageIdentifier-$LOADER_GUID")
 case "$image" in
-*nixos-eac*) ok "booted via openSUSE-signed systemd-boot ($loader)" ;;
+*nixos-eac*) ok "booted via CachyOS-signed systemd-boot ($loader)" ;;
 "") bad "no systemd-boot loader variables (not booted via systemd-boot?)" ;;
 *) bad "booted via $image ($loader), not \\EFI\\nixos-eac\\systemd-bootx64.efi" ;;
 esac
 
 case "$(uname -r)" in
-*-default) ok "running openSUSE kernel $(uname -r)" ;;
-*) bad "running kernel $(uname -r) is not the openSUSE-signed one" ;;
+*-cachyos-eac) ok "running CachyOS EAC kernel $(uname -r)" ;;
+*) bad "running kernel $(uname -r) is not the CachyOS EAC signed one" ;;
 esac
 
 if [ -e /sys/class/tpm/tpm0 ]; then

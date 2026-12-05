@@ -15,22 +15,34 @@ DIR=""
 while [ $# -gt 0 ]; do
 	case "$1" in
 	--passphrase)
-		[ $# -ge 2 ] || { echo "Missing value for $1" >&2; exit 1; }
+		[ $# -ge 2 ] || {
+			echo "Missing value for $1" >&2
+			exit 1
+		}
 		PASSPHRASE="$2"
 		shift 2
 		;;
 	--password)
-		[ $# -ge 2 ] || { echo "Missing value for $1" >&2; exit 1; }
+		[ $# -ge 2 ] || {
+			echo "Missing value for $1" >&2
+			exit 1
+		}
 		PASSWORD="$2"
 		shift 2
 		;;
 	--ssh-comment)
-		[ $# -ge 2 ] || { echo "Missing value for $1" >&2; exit 1; }
+		[ $# -ge 2 ] || {
+			echo "Missing value for $1" >&2
+			exit 1
+		}
 		SSH_COMMENT="$2"
 		shift 2
 		;;
 	--key-output)
-		[ $# -ge 2 ] || { echo "Missing value for $1" >&2; exit 1; }
+		[ $# -ge 2 ] || {
+			echo "Missing value for $1" >&2
+			exit 1
+		}
 		KEY_OUTPUT="$2"
 		shift 2
 		;;
@@ -39,7 +51,10 @@ while [ $# -gt 0 ]; do
 		shift
 		;;
 	--dir)
-		[ $# -ge 2 ] || { echo "Missing value for $1" >&2; exit 1; }
+		[ $# -ge 2 ] || {
+			echo "Missing value for $1" >&2
+			exit 1
+		}
 		DIR="$2"
 		shift 2
 		;;
