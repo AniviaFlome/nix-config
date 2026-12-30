@@ -25,6 +25,7 @@
       "Thumbs.db"
       ".agents"
       ".opencode"
+      ".swarm"
     ];
   };
 

@@ -6,6 +6,7 @@ let
   scripts = [
     # keep-sorted start case=no
     "deploy"
+    "miraculous-now"
     "monitor-off"
     "mpv-pl"
     "nixdev"

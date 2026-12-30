@@ -9,7 +9,6 @@
     scripts = with pkgs.mpvScripts; [
       # keep-sorted start case=no
       anilist-updater
-      autosubsync-mpv
       chapterskip
       file-browser
       keybind-visualizer
@@ -25,6 +24,7 @@
       skipsilence
       sponsorblock-minimal
       sub-seek
+      subsync
       subtitle-sync
       subtitle-translate
       webtorrent-mpv-hook
@@ -112,6 +112,8 @@
 
       "F7" = "script-binding keybind-visualizer";
       "F8" = "script-binding sub-seek-list";
+
+      "Alt+r" = "script-binding reset-all";
     };
   };
 

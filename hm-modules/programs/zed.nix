@@ -1,15 +1,19 @@
 {
+  inputs,
+  lib,
   pkgs,
   ...
 }:
 {
+  xdg.dataFile."zed/extensions/installed/nib".source =
+    inputs.nib.packages.${pkgs.stdenv.hostPlatform.system}.zed-extension;
+
   programs.zed-editor = {
     enable = true;
     enableMcpIntegration = true;
     extraPackages = with pkgs; [
       marksman
-      nil
-      nixd
+      nib
       nixfmt
     ];
     extensions = [
@@ -53,10 +57,10 @@
       };
 
       lsp = {
-        "nil".settings = {
-          nix.flake = {
-            autoArchive = false;
-            autoEvalInputs = false;
+        "nib" = {
+          binary = {
+            path = lib.getExe pkgs.nib;
+            arguments = [ "lsp" ];
           };
         };
       };
@@ -66,10 +70,7 @@
           language_servers = [ "marksman" ];
         };
         Nix = {
-          language_servers = [
-            "nil"
-            "nixd"
-          ];
+          language_servers = [ "nib" ];
           formatter.external = {
             command = "nixfmt";
             arguments = [

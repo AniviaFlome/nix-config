@@ -1,9 +1,29 @@
 {
+  lib,
+  pkgs,
+  ...
+}:
+{
   programs.nvf.settings.vim = {
     lsp = {
       enable = true;
       inlayHints.enable = true;
       formatOnSave = true;
+
+      servers.nib = {
+        enable = true;
+        cmd = [
+          (lib.getExe pkgs.nib)
+          "lsp"
+        ];
+        filetypes = [ "nix" ];
+        root_markers = [
+          ".nib.toml"
+          ".nib"
+          "flake.nix"
+          ".git"
+        ];
+      };
 
       mappings = {
         goToDefinition = "gd";
@@ -30,10 +50,7 @@
 
       nix = {
         enable = true;
-        lsp.servers = [
-          "nil"
-          "nixd"
-        ];
+        lsp.enable = false;
         format.type = [ "nixfmt" ];
       };
       bash.enable = true;

@@ -35,9 +35,22 @@
 
     theme = {
       enable = true;
-      name = "catppuccin";
-      style = "mocha";
-      transparent = true;
+      default = "catppuccin";
+      themes.catppuccin = {
+        enable = true;
+        setupOpts = {
+          flavour = "mocha";
+          transparent_background = true;
+          float.transparent = true;
+        };
+      };
+      catppuccin.integrations = {
+        bufferline.enable = true;
+        gitsigns.enable = true;
+        noice.enable = true;
+        treesitter_context.enable = true;
+        which_key.enable = true;
+      };
     };
 
     globals = {

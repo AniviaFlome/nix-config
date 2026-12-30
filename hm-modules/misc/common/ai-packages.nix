@@ -7,5 +7,6 @@
     agent-workspace-linux
     browse
     ctx7
+    tear
   ];
 }

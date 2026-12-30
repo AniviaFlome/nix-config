@@ -1,5 +1,4 @@
 {
-  config,
   inputs,
   pkgs,
   ...
@@ -7,19 +6,44 @@
 {
   imports = [ inputs.nixcord.homeModules.nixcord ];
 
-  home.file."${config.xdg.configHome}/vesktop/settings.json".force = true;
-
   programs.nixcord = {
     enable = true;
-    discord.enable = false;
-    userPlugins.QuickFind = inputs.vesktop-plugins.plugins.QuickFind;
-    extraConfig.plugins.QuickFind = {
-      enable = true;
-      friendsOnly = true;
-      kindOrder = "servers-first";
+    discord = {
+      electron.enable = false;
+
+      phoenix = {
+        enable = true;
+        clientMod = "sunbird";
+        sunbird.themes.catppuccin-mocha-mauve = pkgs.fetchurl {
+          url = "https://catppuccin.github.io/discord/dist/catppuccin-mocha-mauve.theme.css";
+          hash = "sha256-kX6O2wxQpZvCF2RjsP4yH+Ojvijd8KJ/uCVu/VObTOg=";
+        };
+        sunbird.userPlugins.quickfind = inputs.sunbird-plugins.plugins.quickfind;
+      };
     };
+
+    config.plugins.sunbird = {
+      desktop-themes = {
+        enable = true;
+        theme = "file:catppuccin-mocha-mauve.theme.css";
+      };
+      anonymise-file-names.enable = true;
+      clear-urls.enable = true;
+      disable-call-idle.enable = true;
+      emoji-spam.enable = true;
+      fakenitro.enable = true;
+      favorite-anything.enable = true;
+      message-logger.enable = true;
+      no-ads.enable = true;
+      no-f1.enable = true;
+      no-telemetry.enable = true;
+      permissions-viewer.enable = true;
+      reverse-image-search.enable = true;
+      quickfind.enable = true;
+    };
+
     vesktop = {
-      enable = true;
+      enable = false;
       package = pkgs.vesktop;
       settings = {
         discordBranch = "stable";

@@ -237,6 +237,6 @@
       "split-channels": false
     },
     "stereo_tools#0": {},
-    "plugins_order": ["equalizer#0", "stereo_tools#0"]
+    "plugins_order": ["equalizer#0"]
   }
 }

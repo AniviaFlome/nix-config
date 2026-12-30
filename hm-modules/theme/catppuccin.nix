@@ -27,7 +27,10 @@
     micro.enable = true;
     mpv.enable = true;
     nvim.enable = true;
-    opencode.enable = true;
+    # catppuccin/nix only selects OpenCode's legacy built-in themes, which
+    # OpenCode v2.4+ re-colors for the new design system with off-palette
+    # raised surfaces. The opencode module installs a proper v2 theme instead.
+    opencode.enable = false;
     qutebrowser.enable = true;
     obs.enable = true;
     starship.enable = true;
