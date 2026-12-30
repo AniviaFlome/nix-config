@@ -16,7 +16,7 @@ proton-ge-nix = "proton-ge-nix"
 url = "github:Wyze3306/BedrockOnLinux"
 
 [inputs.bootvine]
-url = "git+https://codeberg.org/wvhulle/bootvine"
+url = "https://codeberg.org/wvhulle/bootvine/archive/main.tar.gz"
 
 [inputs.cachy-tweaks]
 url = "github:AniviaFlome/cachy-tweaks-flake"
@@ -58,12 +58,14 @@ url = "github:temidaradev/kopuz"
 [inputs.mango]
 url = "github:mangowm/mango"
 
-[inputs.millennium]
-url = "github:SteamClientHomebrew/Millennium"
-dir = "packages/nix"
-
 [inputs.multiverse]
 url = "github:fzakaria/nixpkgs-multiverse"
+
+[inputs.ncro]
+url = "github:manic-systems/ncro"
+
+[inputs.nib]
+url = "github:manic-systems/nib"
 
 [inputs.niri]
 url = "github:epireyn/niri-flake"
@@ -153,8 +155,8 @@ url = "github:AniviaFlome/tmenu"
 [inputs.treefmt-nix]
 url = "github:numtide/treefmt-nix"
 
-[inputs.vesktop-plugins]
-url = "github:AniviaFlome/vesktop-plugins"
+[inputs.sunbird-plugins]
+url = "github:AniviaFlome/sunbird-plugins"
 
 [inputs.waydroid-nvidia-nix]
 url = "github:yigexuanmu/waydroid-nvidia-nix?rev=180697edb1ea2c53fed49d6a07d20a39af563083"
