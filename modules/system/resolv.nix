@@ -15,5 +15,11 @@
     };
   };
 
-  networking.networkmanager.dns = "systemd-resolved";
+  networking.networkmanager = {
+    dns = "systemd-resolved";
+    connectionConfig = {
+      "ipv4.ignore-auto-dns" = true;
+      "ipv6.ignore-auto-dns" = true;
+    };
+  };
 }

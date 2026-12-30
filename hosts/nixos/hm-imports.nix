@@ -44,7 +44,7 @@
     ../../hm-modules/programs/nvf
     ../../hm-modules/programs/nyaa.nix
     ../../hm-modules/programs/obs-studio.nix
-    ../../hm-modules/programs/opencode.nix
+    ../../hm-modules/programs/opencode
     ../../hm-modules/programs/qutebrowser.nix
     ../../hm-modules/programs/ripgrep.nix
     ../../hm-modules/programs/shell-aliases.nix
@@ -55,7 +55,6 @@
     ../../hm-modules/programs/steam.nix
     ../../hm-modules/programs/thunderbird.nix
     ../../hm-modules/programs/weston.nix
-    ../../hm-modules/programs/wow.nix
     ../../hm-modules/programs/zed.nix
     ../../hm-modules/programs/zen-browser
     ../../hm-modules/programs/zoxide.nix

@@ -1,6 +1,6 @@
 # shellcheck shell=bash
 # Checks the running boot against the EAC Linux v2 requirements
-# (https://onlineservices.epicgames.com/news/introducing-easy-anti-cheat-linux-v2).
+# https://onlineservices.epicgames.com/news/introducing-easy-anti-cheat-linux-v2
 fail=0
 ok() { printf '  \033[32mPASS\033[0m %s\n' "$*"; }
 bad() {

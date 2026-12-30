@@ -10,7 +10,7 @@
 
   programs.niri = {
     enable = true;
-    package = inputs.niri-fork.packages.${pkgs.stdenv.hostPlatform.system}.niri;
+    package = pkgs.niri;
   };
 
   environment.systemPackages = with pkgs; [

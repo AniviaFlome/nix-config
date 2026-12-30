@@ -13,7 +13,6 @@
     ../../modules/packages/multiverse.nix
     ../../modules/packages/pkgs.nix
     # Programs
-    ../../modules/programs/docker.nix
     ../../modules/programs/fwupd.nix
     ../../modules/programs/gpu-screen-recorder.nix
     ../../modules/programs/kdeconnect.nix
@@ -22,11 +21,12 @@
     ../../modules/programs/ollama.nix
     ../../modules/programs/oom.nix
     ../../modules/programs/podman.nix
+    ../../modules/programs/rerdp.nix
     ../../modules/programs/snapper.nix
     ../../modules/programs/uinput.nix
     ../../modules/programs/virtualization.nix
     ../../modules/programs/waydroid-nvidia.nix
-    # ../../modules/programs/zapret.nix
+    ../../modules/programs/zapret.nix
     # Security
     ../../modules/security/apparmor.nix
     ../../modules/security/eac
@@ -49,11 +49,13 @@
     ../../modules/system/kernel.nix
     ../../modules/system/locale.nix
     ../../modules/system/network.nix
+    ../../modules/system/ncro.nix
     ../../modules/system/nh.nix
     ../../modules/system/nix.nix
     ../../modules/system/home-manager.nix
     ../../modules/system/nix-ld.nix
     ../../modules/system/pipewire.nix
+    ../../modules/system/resolv.nix
     ../../modules/system/shell.nix
     ../../modules/system/sops-nix.nix
     ../../modules/system/sudo-rs.nix

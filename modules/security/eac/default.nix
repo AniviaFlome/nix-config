@@ -111,8 +111,6 @@ let
       config.systemd.package
     ];
     text = ''
-      # The boot manager must be the CachyOS-signed one: set its firmware entry as
-      # BootNext and tell it which entry to pick.
       entry=$(find ${esp}/loader/entries -maxdepth 1 -name 'eac-generation-*.conf' -printf '%f\n' | sort -t- -k3 -n | tail -1)
       [ -n "$entry" ] || {
         echo "no EAC boot entry installed" >&2
@@ -218,16 +216,11 @@ in
       ${installer} ${esp} /nix/var/nix/profiles/system-*-link
     '';
 
-    # sbctl enrolls regular files from keys/custom/db with `enroll-keys --custom`;
-    # it skips symlinks, so the CA is copied.
     systemd.tmpfiles.rules = [
       "d ${cfg.sbctlKeyDir}/keys/custom/db 0700 root root -"
       "C+ ${cfg.sbctlKeyDir}/keys/custom/db/cachyos-eac-ca.der - - - - ${cachyosCA}/cachyos-eac-ca.der"
       "r ${cfg.sbctlKeyDir}/keys/custom/db/opensuse-secureboot-ca.der - - - - -"
       "d /usr/local/bin 0755 root root -"
-      # Epic's installer writes its units and a sockets.target drop-in here and fails
-      # if the directory is missing. systemd reads it, but the units declared below
-      # live in /etc and take precedence.
       "d /usr/lib/systemd/system/sockets.target.d 0755 root root -"
     ];
 

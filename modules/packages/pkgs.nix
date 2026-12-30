@@ -9,7 +9,6 @@
     amplitude-soundboard
     android-tools
     ani-cli
-    anitr-cli
     antimicrox
     anup
     bats
@@ -34,7 +33,6 @@
     ffmpeg-full
     flake-checker
     flameshot
-    fluent-reader
     fzf
     gdu
     geteduroam
@@ -81,11 +79,11 @@
     mpv
     navi
     neovim
+    nib
     nicotine-plus
     nix-fast-build
     nix-init
     nix-update
-    nixd
     nixgrep
     nixpkgs-review
     nodejs
@@ -102,7 +100,6 @@
     packwiz
     pdfarranger
     prismlauncher
-    proton-vpn
     proton-vpn-cli
     protonplus
     pwvucontrol
@@ -110,7 +107,6 @@
     qbittorrent
     qtscrcpy
     rclone
-    readest
     retroarch
     riseup-vpn
     rsync
@@ -132,7 +128,6 @@
     statix
     syncthing
     tealdeer
-    television
     textpieces
     thunderbird
     tor
