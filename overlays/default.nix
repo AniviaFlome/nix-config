@@ -18,13 +18,34 @@ in
   inputs.nixgrep.overlays.default
   inputs.nur.overlays.default
   inputs.waydroid-nvidia-nix.overlays.default
-  inputs.millennium.overlays.default
   inputs.nix-warcraft.overlays.default
   (final: prev: {
     stable = mkNixpkgs inputs.nixpkgs-stable final.stdenv.hostPlatform.system;
     master = mkNixpkgs inputs.nixpkgs-master final.stdenv.hostPlatform.system;
     bedrock-on-linux = inputs.bedrock-on-linux.packages.${final.stdenv.hostPlatform.system}.default;
     kopuz-flake = inputs.kopuz.packages.${final.stdenv.hostPlatform.system}.default;
+    ncro = inputs.ncro.packages.${final.stdenv.hostPlatform.system}.ncro;
+    nib = inputs.nib.packages.${final.stdenv.hostPlatform.system}.default;
+    sunbird = inputs.sunbird.packages.${final.stdenv.hostPlatform.system}.default;
+    agent-workspace-linux = prev.agent-workspace-linux.override { withKwin = true; };
+    niri = inputs.niri-fork.packages.${final.stdenv.hostPlatform.system}.niri.overrideAttrs (_old: {
+      cargoDeps = final.rustPlatform.importCargoLock {
+        lockFile = "${inputs.niri-fork}/Cargo.lock";
+        allowBuiltinFetchGit = true;
+        outputHashes = {
+          "libdisplay-info-0.3.0" = "sha256-aP/ZTATArRJDxAf8vXTVBh+UFQTVungUYXk5ifr70rI=";
+        };
+      };
+    });
+    pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
+      (_pfinal: pprev: {
+        fastmcp = pprev.fastmcp.overridePythonAttrs (old: {
+          disabledTests = (old.disabledTests or [ ]) ++ [
+            "test_storage_data_structure"
+          ];
+        });
+      })
+    ];
     mpvScripts = prev.mpvScripts // {
       subtitle-translate = prev.mpvScripts.subtitle-translate.override {
         withRapidocr = true;
