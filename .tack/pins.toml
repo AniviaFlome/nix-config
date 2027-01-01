@@ -43,6 +43,10 @@ dir = "pkgs/firefox-addons"
 [inputs.flake-parts]
 url = "github:hercules-ci/flake-parts"
 
+[inputs.ghelper]
+url = "github:utajum/g-helper-linux"
+dir = "nixos"
+
 [inputs.helium]
 url = "github:schembriaiden/helium-browser-nix-flake"
 
@@ -149,9 +153,6 @@ url = "github:different-name/steam-config-nix"
 [inputs.tack]
 url = "github:manic-systems/tack"
 
-[inputs.tmenu]
-url = "github:AniviaFlome/tmenu"
-
 [inputs.treefmt-nix]
 url = "github:numtide/treefmt-nix"
 
@@ -163,3 +164,9 @@ url = "github:yigexuanmu/waydroid-nvidia-nix?rev=180697edb1ea2c53fed49d6a07d20a3
 
 [inputs.zen-browser]
 url = "github:0xc000022070/zen-browser-flake"
+
+[inputs.crescent]
+url = "github:AniviaFlome/crescent"
+
+[inputs.nixploit]
+url = "github:manic-systems/nixploit"
