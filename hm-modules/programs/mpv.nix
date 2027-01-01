@@ -8,7 +8,6 @@
     enable = true;
     scripts = with pkgs.mpvScripts; [
       # keep-sorted start case=no
-      anilist-updater
       chapterskip
       file-browser
       keybind-visualizer
@@ -33,7 +32,13 @@
     ];
     scriptOpts = {
       chapterskip = {
-        skip = "opening;ending;more;categories;previews-new";
+        skip = "prologue;opening;ending;preview";
+      };
+      keybind-visualizer = {
+        layout = "iso";
+      };
+      reload = {
+        reload_key_binding = "Ctrl+R";
       };
       modernz = {
         hover_effect_color = "#cba6f7";
@@ -110,8 +115,17 @@
       "Ctrl+f" = "script-binding subtitle_lines/list_subtitles";
       "Ctrl+F" = "script-binding subtitle_lines/list_secondary_subtitles";
 
+      "Ctrl+e" = "script-binding file_browser/browse-files";
+      "Ctrl+T" = "script-binding mpvacious/mpvacious-autocopy-toggle";
+      "Ctrl+G" = "script-binding mpvacious/mpvacious-animated-snapshot-toggle";
+
+      "Alt+j" = "script-binding seek_to/toggle-seeker";
+      "DEL" = "script-binding modernz/visibility";
+
+      "F5" = "script-binding youtube_chat/load-chat";
+      "Shift+F5" = "script-binding youtube_chat/chat-hidden";
+      "F6" = "script-binding sub-seek-list";
       "F7" = "script-binding keybind-visualizer";
-      "F8" = "script-binding sub-seek-list";
 
       "Alt+r" = "script-binding reset-all";
     };
