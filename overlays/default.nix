@@ -11,6 +11,7 @@ let
     };
 in
 [
+  inputs.crescent.overlays.default
   inputs.firefox-addons.overlays.default
   inputs.helium.overlays.default
   inputs.nix-cachyos-kernel.overlays.pinned
@@ -19,6 +20,8 @@ in
   inputs.nur.overlays.default
   inputs.waydroid-nvidia-nix.overlays.default
   inputs.nix-warcraft.overlays.default
+]
+++ [
   (final: prev: {
     stable = mkNixpkgs inputs.nixpkgs-stable final.stdenv.hostPlatform.system;
     master = mkNixpkgs inputs.nixpkgs-master final.stdenv.hostPlatform.system;
@@ -28,6 +31,7 @@ in
     nib = inputs.nib.packages.${final.stdenv.hostPlatform.system}.default;
     sunbird = inputs.sunbird.packages.${final.stdenv.hostPlatform.system}.default;
     agent-workspace-linux = prev.agent-workspace-linux.override { withKwin = true; };
+    crescent = prev.crescent.override { cudaSupport = true; };
     niri = inputs.niri-fork.packages.${final.stdenv.hostPlatform.system}.niri.overrideAttrs (_old: {
       cargoDeps = final.rustPlatform.importCargoLock {
         lockFile = "${inputs.niri-fork}/Cargo.lock";
@@ -51,15 +55,6 @@ in
         withRapidocr = true;
       };
     };
-    kdePackages = prev.kdePackages.overrideScope (
-      _kfinal: kprev: {
-        kde-gtk-config = kprev.kde-gtk-config.overrideAttrs (old: {
-          postInstall = (old.postInstall or "") + ''
-            rm -rf $out/lib/gtk-3.0/modules
-          '';
-        });
-      }
-    );
     prismlauncher = prev.prismlauncher.override {
       additionalLibs = with prev; [
         bzip2
@@ -76,7 +71,7 @@ in
       ];
     };
     normcap = prev.symlinkJoin {
-      name = prev.normcap.name;
+      inherit (prev.normcap) name;
       paths = with prev; [
         normcap
         grim
