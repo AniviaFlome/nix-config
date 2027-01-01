@@ -25,7 +25,7 @@ iso-minimal:
 
 [doc('Check for errors in the configuration')]
 lint:
-  nix shell nixpkgs#statix nixpkgs#deadnix -c sh -c 'statix check && deadnix'
+  statix check && deadnix
   nib check .
 
 [doc('Update sops-nix keys')]

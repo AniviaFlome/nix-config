@@ -13,7 +13,6 @@
   video-desktop,
   ...
 }:
-with lib;
 let
   defaultApps = {
     text = [ editor-desktop ];
@@ -133,11 +132,10 @@ let
   };
 
   associations =
-    with lists;
     mimeMap
-    |> mapAttrsToList (key: map (type: attrsets.nameValuePair type defaultApps."${key}"))
-    |> flatten
-    |> listToAttrs;
+    |> lib.mapAttrsToList (key: map (type: lib.attrsets.nameValuePair type defaultApps."${key}"))
+    |> lib.flatten
+    |> lib.listToAttrs;
 in
 {
   xdg = {

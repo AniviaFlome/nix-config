@@ -1,3 +1,6 @@
 disabled = [
   "repeated_keys"
 ]
+ignore = [
+  ".tack"
+]
