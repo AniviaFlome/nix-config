@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Download or stream episodes from miraculous.now as MKV (video + audio + optional subtitles).
+# Download or stream episodes from miraculous.now.
 set -euo pipefail
 
 # ---------------------------------------------------------------------------
