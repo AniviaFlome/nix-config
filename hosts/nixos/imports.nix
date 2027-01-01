@@ -14,11 +14,11 @@
     ../../modules/packages/pkgs.nix
     # Programs
     ../../modules/programs/fwupd.nix
+    ../../modules/programs/ghelper.nix
     ../../modules/programs/gpu-screen-recorder.nix
     ../../modules/programs/kdeconnect.nix
     ../../modules/programs/nixos-cli.nix
     ../../modules/programs/obs-studio.nix
-    ../../modules/programs/ollama.nix
     ../../modules/programs/oom.nix
     ../../modules/programs/podman.nix
     ../../modules/programs/rerdp.nix
@@ -32,6 +32,7 @@
     ../../modules/security/eac
     ../../modules/security/fail2ban.nix
     ../../modules/security/firewall.nix
+    ../../modules/security/nixploit.nix
     # Server
     ../../modules/server/syncthing.nix
     # System

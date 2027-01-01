@@ -19,6 +19,7 @@
     chronicle
     comma
     crankshaft
+    crescent
     crow-translate
     curl
     dash
